@@ -1,0 +1,13 @@
+PASS: 12 concurrent independent student transactions succeeded without changing the shared event; wrong UID and finalizing submissions denied.
+PASS: legacy missing metadata denied; new online sign-in/out allowed; closed absent->inOnly->present updates all counters and 40->20->0 points; offline .72 accepted and .69 denied; unverified and out-of-window/future captures denied.
+PASS: acknowledged reservations finish during finalizing; unknown/expired/mismatched/non-atomic submissions denied; leases cannot be renewed during closure; owner-only history deletion preserves attendance; rejection requires a reason and matching audit.
+PASS: full rules compile; verified atomic registration; required template; private email isolation; pending-account template access; anonymous denial; immutable templates; revision enforcement; authorized cleanup. Confirmed modified-client matching bypass remains possible.
+PASS: verified email mirrors update atomically for student, admin, superAdmin; unverified, wrong UID, role change and partial writes denied; names and face data preserved.
+
+TypeScript: PASS
+Backend lint: PASS
+Backend tests: 21 passed, 0 failed
+Dart syntax/imports/public type preservation: 71 files passed
+Flutter analyze / Android build / physical camera testing: NOT RUN
+
+Additional online/offline finalizing reservation transaction check: PASS

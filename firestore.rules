@@ -1,0 +1,2373 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Non-sensitive numeric policy. A new install can read it before signing in.
+    function faceMatchThreshold() {
+      let path = /databases/$(database)/documents/atlas_settings/face_policy;
+      let v = exists(path) ? get(path).data.get('attendanceMatchThreshold', 0.70) : 0.70;
+      return v is number && v > 0 && v <= 1 ? v : 0.70;
+    }
+    function facePolicyNumber(d, field, allowZero) {
+      let v = d.get(field, -1);
+      return v is number && (allowZero ? v >= 0 : v > 0) && v <= 1;
+    }
+    match /atlas_settings/face_policy {
+      allow get: if true;
+      allow create, update: if maintenanceAuditWritable() && isSuperAdmin()
+        && request.resource.data.keys().hasOnly(['attendanceMatchThreshold', 'duplicateFaceThreshold',
+          'livenessThreshold', 'enrollmentConsistencyThreshold', 'liveSampleConsistencyThreshold'])
+        && facePolicyNumber(request.resource.data, 'attendanceMatchThreshold', false)
+        && facePolicyNumber(request.resource.data, 'duplicateFaceThreshold', false)
+        && facePolicyNumber(request.resource.data, 'livenessThreshold', true)
+        && facePolicyNumber(request.resource.data, 'enrollmentConsistencyThreshold', false)
+        && facePolicyNumber(request.resource.data, 'liveSampleConsistencyThreshold', false);
+      allow delete: if maintenanceAuditWritable() && isSuperAdmin();
+    }
+
+    match /atlas_settings/location_policy {
+      allow get: if true;
+      allow create, update: if maintenanceAuditWritable() && isSuperAdmin()
+        && request.resource.data.keys().hasOnly(['maximumAccuracyMeters', 'maximumReadingAgeSeconds'])
+        && request.resource.data.maximumAccuracyMeters is int
+        && request.resource.data.maximumAccuracyMeters >= 1
+        && request.resource.data.maximumAccuracyMeters <= 100
+        && request.resource.data.maximumReadingAgeSeconds is int
+        && request.resource.data.maximumReadingAgeSeconds >= 1
+        && request.resource.data.maximumReadingAgeSeconds <= 120;
+      allow delete: if maintenanceAuditWritable() && isSuperAdmin();
+    }
+
+    // Direct roster maintenance is available only to an authenticated super admin
+    // holding the same bounded lease used by server trash operations.
+    function rosterSuper() {
+      return isSuperAdmin()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'superAdmin'
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.isActive == true;
+    }
+    function rosterMode() {
+      let c = get(/databases/$(database)/documents/atlas_maintenance_control/state).data;
+      let l = get(/databases/$(database)/documents/atlas_trash_control/operation).data;
+      return rosterSuper() && c.active == true && c.mode == 'directAuthOnly'
+        && c.operation == 'rosterUpdate' && c.startedBy == request.auth.uid
+        && l.actorUid == request.auth.uid && l.nonce == c.nonce
+        && l.leaseUntil > request.time;
+    }
+    function rosterAfter() {
+      let c = getAfter(/databases/$(database)/documents/atlas_maintenance_control/state).data;
+      let l = getAfter(/databases/$(database)/documents/atlas_trash_control/operation).data;
+      return rosterSuper() && c.active == true && c.mode == 'directAuthOnly'
+        && c.startedBy == request.auth.uid && l.actorUid == request.auth.uid
+        && l.nonce == c.nonce && l.leaseUntil > request.time;
+    }
+    function rosterTarget(key) {
+      let p = /databases/$(database)/documents/atlas_roster_targets/$(key);
+      return key is string && key.size() > 0 && exists(p)
+        && get(p).data.jobPath == get(/databases/$(database)/documents/atlas_maintenance_control/state).data.jobPath;
+    }
+    function rosterOwned(d) {
+      return rosterTarget(d.get('studentRecordId', ''))
+        || rosterTarget(d.get('uid', '')) || rosterTarget(d.get('studentUid', ''))
+        || rosterTarget(d.get('studentId', ''));
+    }
+    // Authentication and roles.
+
+    function maintenanceWritable() {
+      return !exists(/databases/$(database)/documents/atlas_maintenance_control/state)
+        || get(/databases/$(database)/documents/atlas_maintenance_control/state).data.active != true
+        || get(/databases/$(database)/documents/atlas_maintenance_control/state).data.scope == 'logs';
+    }
+    function maintenanceAuditWritable() {
+      return !exists(/databases/$(database)/documents/atlas_maintenance_control/state)
+        || get(/databases/$(database)/documents/atlas_maintenance_control/state).data.active != true;
+    }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedEmail() {
+      return signedIn()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', null) is string;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Registered accounts resolve to permanent roster records; legacy UIDs work.
+    function studentRecordId(identity) {
+      return get(/databases/$(database)/documents/users/$(identity)).data.get('studentRecordId', identity);
+    }
+    // Excuse-letter ownership retains its legacy missing-user exception.
+    function optionalStudentRecordId(identity) {
+      let path = /databases/$(database)/documents/users/$(identity);
+      return exists(path) ? get(path).data.get('studentRecordId', identity) : identity;
+    }
+    function studentRecordAfter(identity) {
+      let path = /databases/$(database)/documents/users/$(identity);
+      return getAfter(path).data.get('studentRecordId', identity);
+    }
+    function hasUserProfile() {
+      return signedIn()
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        );
+    }
+
+    function userData() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function isAdmin() {
+      let user = userData();
+      return hasUserProfile() && user.isActive == true
+        && user.role in ['admin', 'superAdmin'];
+    }
+
+    function isSuperAdmin() {
+      let user = userData();
+      return hasUserProfile() && user.isActive == true && user.role == 'superAdmin';
+    }
+
+    function isStudent() {
+      let user = userData();
+      return verifiedEmail() && hasUserProfile()
+        && user.isActive == true && user.role == 'student';
+    }
+
+    // Attendance-only access: email verification remains required elsewhere.
+    // An Auth identity alone cannot use this exception without an active,
+    // registered student profile and a matching Student ID mapping.
+    function activeAttendanceProfile(profile) {
+      let user = userData();
+      return signedIn() && user.role == 'student' && user.isActive == true
+        && profile.accountStatus in ['active', 'Active']
+        && profile.get('isActive', true) != false
+        && profile.studentId is string && profile.studentId.size() > 0
+        && get(/databases/$(database)/documents/student_ids/$(profile.studentId)).data.uid == request.auth.uid;
+    }
+    function isAttendanceStudent() {
+      return activeAttendanceProfile(get(/databases/$(database)/documents/students/$(studentRecordId(request.auth.uid))).data);
+    }
+
+    function attendanceStatusOf(data) {
+      let manual = data.get('manualStatus', null);
+      let stored = data.get('attendanceStatus', null);
+      return manual in ['absent', 'present', 'inOnly', 'outOnly', 'excused']
+        ? manual
+        : stored == 'excused' ? 'excused'
+          : (data.get('timeIn', null) is timestamp || data.get('creditedTimeIn', false) == true)
+            ? ((data.get('timeOut', null) is timestamp || data.get('creditedTimeOut', false) == true) ? 'present' : 'inOnly')
+            : (data.get('timeOut', null) is timestamp || data.get('creditedTimeOut', false) == true) ? 'outOnly'
+              : stored in ['absent', 'present', 'inOnly', 'outOnly', 'excused']
+                ? stored : 'absent';
+    }
+
+    function attendancePointsOf(data) {
+      let points = data.get(
+        'appliedServicePoints',
+        data.get('servicePoints', 0)
+      );
+      return points is number && points >= 0 ? points : 0;
+    }
+
+    function ownsStudentId(studentId) {
+      return isStudent()
+        && studentId is string
+        && exists(
+          /databases/$(database)/documents/student_ids/$(studentId)
+        )
+        && get(
+          /databases/$(database)/documents/student_ids/$(studentId)
+        ).data.uid == request.auth.uid;
+    }
+
+
+
+    // Client transactions may maintain the student's denormalized totals only
+    // when they also update the matching attendance document atomically.
+    function expectedStatusCount(current, beforeStatus, afterStatus, status) {
+      return beforeStatus == afterStatus
+        ? current
+        : current
+          - (beforeStatus == status && current > 0 ? 1 : 0)
+          + (afterStatus == status ? 1 : 0);
+    }
+
+    function validAttendanceSummaryUpdate(uid) {
+      let eventId = request.resource.data.get('lastAttendanceEventId', '');
+      let studentId = resource.data.studentId;
+      let path = /databases/$(database)/documents/events/$(eventId)/attendance/$(studentId);
+      let before = exists(path) ? get(path).data : {};
+      let after = getAfter(path).data;
+      let beforeStatus = exists(path)
+        ? (before.get('appliedStatus', null) in [
+            'absent', 'present', 'inOnly', 'outOnly', 'excused'
+          ] ? before.get('appliedStatus', null) : attendanceStatusOf(before))
+        : null;
+      let afterStatus = after.get('appliedStatus', null);
+      let beforePoints = attendancePointsOf(before);
+      let afterPoints = attendancePointsOf(after);
+      return eventId is string
+        && eventId.size() > 0
+        && (owns(resource.data.get('uid', '')) || isAdmin())
+        && existsAfter(path)
+        && (after.get('uid', null) == resource.data.get('uid', null) || after.get('studentRecordId', '') == uid)
+        && after.studentId == studentId
+        && after.studentTotalsApplied == true
+        && afterStatus in ['absent', 'present', 'inOnly', 'outOnly', 'excused']
+        && after.diff(before).affectedKeys().hasAny([
+          'attendanceStatus',
+          'appliedStatus',
+          'appliedServicePoints',
+          'studentTotalsApplied',
+          'pointsFinalized'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'absent', 'present', 'inOnly', 'outOnly', 'excused',
+          'servicingPoints', 'lastAttendanceEventId', 'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.get('absent', 0)
+          == expectedStatusCount(
+            resource.data.get('absent', 0), beforeStatus, afterStatus, 'absent'
+          )
+        && request.resource.data.get('present', 0)
+          == expectedStatusCount(
+            resource.data.get('present', 0), beforeStatus, afterStatus, 'present'
+          )
+        && request.resource.data.get('inOnly', 0)
+          == expectedStatusCount(
+            resource.data.get('inOnly', 0), beforeStatus, afterStatus, 'inOnly'
+          )
+        && request.resource.data.get('outOnly', 0)
+          == expectedStatusCount(
+            resource.data.get('outOnly', 0), beforeStatus, afterStatus, 'outOnly'
+          )
+        && request.resource.data.get('excused', 0)
+          == expectedStatusCount(
+            resource.data.get('excused', 0), beforeStatus, afterStatus, 'excused'
+          )
+        && request.resource.data.get('servicingPoints', 0)
+          == (beforePoints == afterPoints
+              ? resource.data.get('servicingPoints', 0)
+              : (resource.data.get('servicingPoints', 0) + afterPoints >= beforePoints
+                  ? resource.data.get('servicingPoints', 0) + afterPoints - beforePoints
+                  : 0));
+    }
+
+    // Keep the event's status buckets and point total in the same transaction
+    // as the attendance record that caused the change.
+    function validEventAttendanceCounterUpdate(eventId) {
+      let studentId = request.resource.data.get('lastAttendanceStudentId', '');
+      let path = /databases/$(database)/documents/events/$(eventId)/attendance/$(studentId);
+      let before = exists(path) ? get(path).data : {};
+      let after = getAfter(path).data;
+      let beforeStatus = exists(path)
+        ? (before.get('appliedStatus', null) in [
+            'absent', 'present', 'inOnly', 'outOnly', 'excused'
+          ] ? before.get('appliedStatus', null) : attendanceStatusOf(before))
+        : null;
+      let afterStatus = after.get('appliedStatus', null);
+      let beforePoints = attendancePointsOf(before);
+      let afterPoints = attendancePointsOf(after);
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let expectedTotalServicePoints =
+        resource.data.get('totalServicePoints', 0) - beforePoints + afterPoints;
+      return studentId is string
+        && studentId.size() > 0
+        && request.resource.data.updatedAt == request.time
+        && changed.hasOnly([
+          'absent', 'present', 'inOnly', 'outOnly', 'excused',
+          'attendanceCount', 'totalServicePoints',
+          'lastAttendanceStudentId', 'updatedAt'
+        ])
+        && changed.hasAny([
+          'absent', 'present', 'inOnly', 'outOnly', 'excused',
+          'attendanceCount', 'totalServicePoints', 'updatedAt'
+        ])
+        && existsAfter(path)
+        && (isAdmin() || after.uid == request.auth.uid)
+        && after.eventId == eventId
+        && after.studentId == studentId
+        && after.studentTotalsApplied == true
+        && afterStatus in ['absent', 'present', 'inOnly', 'outOnly', 'excused']
+        && after.diff(before).affectedKeys().hasAny([
+          'attendanceStatus', 'appliedStatus', 'appliedServicePoints',
+          'studentTotalsApplied', 'pointsFinalized'
+        ])
+        && request.resource.data.get('absent', 0)
+          == expectedStatusCount(
+            resource.data.get('absent', 0), beforeStatus, afterStatus, 'absent'
+          )
+        && request.resource.data.get('present', 0)
+          == expectedStatusCount(
+            resource.data.get('present', 0), beforeStatus, afterStatus, 'present'
+          )
+        && request.resource.data.get('inOnly', 0)
+          == expectedStatusCount(
+            resource.data.get('inOnly', 0), beforeStatus, afterStatus, 'inOnly'
+          )
+        && request.resource.data.get('outOnly', 0)
+          == expectedStatusCount(
+            resource.data.get('outOnly', 0), beforeStatus, afterStatus, 'outOnly'
+          )
+        && request.resource.data.get('excused', 0)
+          == expectedStatusCount(
+            resource.data.get('excused', 0), beforeStatus, afterStatus, 'excused'
+          )
+        && request.resource.data.get('attendanceCount', 0)
+          == resource.data.get('attendanceCount', 0)
+            + (exists(path) ? 0 : 1)
+        && request.resource.data.get('totalServicePoints', 0)
+          == (expectedTotalServicePoints >= 0 ? expectedTotalServicePoints : 0);
+    }
+
+    function offlineAttendanceWindowIsValid(eventData, action, capturedAt) {
+      let signInStart = eventData.get('eventStartedAt', null);
+      let configuredSignInEnd = eventData.get('signInCutoff', null);
+      let signOutStart = eventData.get('outStart', eventData.get('signOutStart', null));
+      let signOutEnd = eventData.get('eventClosedAt', eventData.get('endTime', null));
+      let closed = eventData.get('status', '') == 'closed'
+        && eventData.get('attendancePhase', '') in ['finalizing', 'closed'];
+      let signInEnd = configuredSignInEnd == null && closed
+        ? signOutEnd
+        : configuredSignInEnd;
+      let phaseAllowed = eventData.get('status', '') == 'ongoing'
+        && (action == 'signIn'
+          ? eventData.get('attendancePhase', '') in [
+              'signInOpen', 'signInClosed', 'signOutOpen', 'finalizing'
+            ]
+          : action == 'signOut'
+            && eventData.get('attendancePhase', '') in ['signOutOpen', 'finalizing']);
+      return capturedAt is timestamp
+        && capturedAt <= request.time
+        && (closed || phaseAllowed)
+        && (
+          action == 'signIn'
+          ? signInStart is timestamp
+            && capturedAt >= signInStart
+              && (!closed || signInEnd is timestamp)
+            && (signInEnd == null || capturedAt <= signInEnd)
+          : action == 'signOut'
+            && eventData.get('noSignOut', false) != true
+            && signOutStart is timestamp
+            && capturedAt >= signOutStart
+            && (!closed || signOutEnd is timestamp)
+            && (signOutEnd == null || capturedAt <= signOutEnd)
+        );
+    }
+
+    function offlinePointsForStatus(eventData, status) {
+      let points = eventData.get('pointsPerSignature', 0);
+      return status == 'excused'
+        ? (eventData.get('noSignOut', false) == true ? math.round(points / 2.0) : math.round(points))
+        : status == 'present' ? 0
+        : eventData.get('noSignOut', false) == true && status == 'inOnly'
+          ? 0
+          : status == 'inOnly' || status == 'outOnly'
+            ? points
+            : eventData.get('noSignOut', false) == true
+              ? points
+              : points * 2;
+    }
+
+    function hasMatchingOfflineReceipt(eventId, studentId, attendance) {
+      let requestId = attendance.get('offlineRequestId', '');
+      let path = /databases/$(database)/documents/offlineAttendanceRequests/$(requestId);
+      let receipt = getAfter(path).data;
+      // A newly created receipt's own rule binds its action, time, status and
+      // request ID back to this attendance. Avoid evaluating those twice.
+      return requestId is string && requestId.size() >= 16
+        && !exists(path) && receipt.uid == request.auth.uid
+        && receipt.eventId == eventId && receipt.studentId == studentId
+        && receipt.status == 'completed';
+    }
+
+    function validOfflineAttendanceMutation(eventData, after, before, existed) {
+      let action = after.get('offlineAttendanceAction', '');
+      let timeIn = after.get('timeIn', null);
+      let timeOut = after.get('timeOut', null);
+      let capturedAt = action == 'signIn' ? timeIn : timeOut;
+      let oldStatus = existed ? attendanceStatusOf(before) : 'absent';
+      let closed = eventData.get('status', '') == 'closed'
+        && eventData.get('attendancePhase', '') in ['finalizing', 'closed'];
+      let nextStatus = (action == 'signIn' && closed && eventData.get('noSignOut', false) == true)
+        || (action == 'signIn' && oldStatus == 'outOnly')
+        || (action == 'signOut' && oldStatus == 'inOnly')
+        ? 'present' : action == 'signIn' ? 'inOnly' : 'outOnly';
+      let nextPoints = closed ? offlinePointsForStatus(eventData, nextStatus) : 0;
+      let changed = after.diff(before).affectedKeys();
+      return (eventData.get('status', '') == 'ongoing' || closed)
+        && offlineAttendanceWindowIsValid(eventData, action, capturedAt)
+        && after.get('uid', '') == request.auth.uid
+        && after.get('studentId', '') is string
+        && after.get('eventId', '') is string
+        && after.get('attendanceStatus', '') == nextStatus
+        && after.get('appliedStatus', '') == nextStatus
+        && after.get('manualStatus', null) == null
+        && after.get('faceVerified', false) == true
+        && after.get('faceSimilarity', 0) is number
+        && after.get('faceSimilarity', 0) >= 0
+        && after.get('faceSimilarity', 0) <= 1
+        && after.get('faceVerifiedAt', null) == capturedAt
+        && after.get('attendanceSource', '') == 'offlineValidated'
+        && after.get('studentTotalsApplied', false) == true
+        && after.get('pointsFinalized', false) == closed
+        && (closed
+          ? after.get('pointsFinalizedAt', null) == request.time
+          : after.get('pointsFinalizedAt', null) == null)
+        && after.get('appliedServicePoints', -1) == nextPoints
+        && after.get('servicePoints', -1) == nextPoints
+        && after.get('updatedAt', null) == request.time
+        && after.get('createdAt', null) == (existed ? before.get('createdAt', null) : request.time)
+        && oldStatus != 'present'
+        && (action == 'signIn'
+          ? oldStatus != 'inOnly'
+            && timeIn == capturedAt
+            && timeOut == (oldStatus == 'outOnly' ? before.get('timeOut', null) : null)
+            && after.get('creditedTimeIn', false) == false
+            && after.get('creditedTimeOut', false)
+              == ((closed && eventData.get('noSignOut', false) == true)
+                || (oldStatus == 'outOnly' && !(before.get('timeOut', null) is timestamp)))
+          : action == 'signOut'
+            && eventData.get('noSignOut', false) != true
+            && oldStatus != 'outOnly'
+            && timeOut == capturedAt
+            && timeIn == (oldStatus == 'inOnly' ? before.get('timeIn', null) : null)
+            && after.get('creditedTimeOut', false) == false
+            && after.get('creditedTimeIn', false)
+              == (oldStatus == 'inOnly' && !(before.get('timeIn', null) is timestamp)))
+        && (existed
+          ? changed.hasOnly([
+              'uid', 'attendanceStatus', 'manualStatus', 'timeIn', 'timeOut', 'creditedTimeIn', 'creditedTimeOut',
+              'faceVerified', 'faceSimilarity', 'faceVerifiedAt',
+              'attendanceSource', 'offlineRequestId',
+              'offlineAttendanceAction', 'studentTotalsApplied',
+              'appliedStatus', 'appliedServicePoints', 'pointsFinalized',
+              'pointsFinalizedAt', 'servicePoints', 'updatedAt'
+            ])
+          : after.keys().hasOnly([
+              'eventId', 'uid', 'studentId', 'attendanceStatus',
+              'manualStatus', 'timeIn', 'timeOut', 'creditedTimeIn', 'creditedTimeOut', 'faceVerified',
+              'faceSimilarity', 'faceVerifiedAt', 'attendanceSource',
+              'offlineRequestId', 'offlineAttendanceAction',
+              'studentTotalsApplied', 'appliedStatus',
+              'appliedServicePoints', 'pointsFinalized',
+              'pointsFinalizedAt', 'servicePoints', 'createdAt', 'updatedAt'
+            ]));
+    }
+
+    function eventSummaryIsFinalized(eventData) {
+      return eventData.get('status', '') == 'closed'
+        && eventData.get('attendancePhase', '') == 'closed'
+        && eventData.get('attendanceFinalized', false) == true;
+    }
+
+    // Saved offline captures retain their original cutoff checks during closure.
+    // They never receive the online reservation's post-cutoff capture grace.
+    function attendanceMayChange(eventData, eventId, studentId, attendance) {
+      return eventData.get('status', '') == 'ongoing'
+        || eventSummaryIsFinalized(eventData)
+        || (eventData.get('status', '') == 'closed'
+          && eventData.get('attendancePhase', '') == 'finalizing');
+    }
+
+    // Student attendance never writes the shared event document. Live summaries
+    // are derived from attendance; parent totals are a closure-time snapshot.
+    function eventSummaryMatchesAttendance(eventPath) {
+      return getAfter(eventPath).data == get(eventPath).data;
+    }
+
+    function noBlockingExcuse(eventId) {
+      let path = /databases/$(database)/documents/excuseLetters/$(eventId + '_' + request.auth.uid);
+      return !exists(path) || get(path).data.status == 'rejected';
+    }
+
+    function studentMaySyncOfflineAttendance(eventId, attendanceId) {
+      let eventPath = /databases/$(database)/documents/events/$(eventId);
+      let attendancePath = /databases/$(database)/documents/events/$(eventId)/attendance/$(attendanceId);
+      let profilePath = /databases/$(database)/documents/students/$(studentRecordId(request.auth.uid));
+      let profile = get(profilePath).data;
+      let studentId = profile.studentId;
+      let eventData = get(eventPath).data;
+      let existed = exists(attendancePath);
+      let before = existed ? resource.data : {};
+      let after = request.resource.data;
+      return noBlockingExcuse(eventId) && activeAttendanceProfile(profile)
+        && attendanceId == studentId
+        && validOfflineAttendanceMutation(eventData, after, before, existed)
+        && hasMatchingOfflineReceipt(eventId, studentId, after)
+        && attendanceMayChange(eventData, eventId, studentId, after)
+        && eventSummaryMatchesAttendance(eventPath)
+        && getAfter(profilePath).data.updatedAt == request.time
+        && getAfter(profilePath).data.lastAttendanceEventId == eventId;
+    }
+
+    function validOfflineAttendanceReceipt(requestId) {
+      let eventId = request.resource.data.get('eventId', '');
+      let studentId = request.resource.data.get('studentId', '');
+      let attendancePath = /databases/$(database)/documents/events/$(eventId)/attendance/$(studentId);
+      let attendance = getAfter(attendancePath).data;
+      // The matching attendance must change in this same transaction. Its own
+      // rule enforces active-account, mapping, time and status authorization.
+      return signedIn() && attendance.updatedAt == request.time
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'completed'
+        && request.resource.data.get('failureReason', null) == null
+        && request.resource.data.attendanceStatus == attendance.get('appliedStatus', null)
+        && request.resource.data.attendanceAction == attendance.get('offlineAttendanceAction', '')
+        && request.resource.data.capturedAt == (
+          request.resource.data.attendanceAction == 'signIn'
+            ? attendance.get('timeIn', null)
+            : attendance.get('timeOut', null)
+        )
+        && attendance.get('offlineRequestId', '') == requestId
+        && attendance.uid == request.auth.uid
+        && attendance.eventId == eventId
+        && attendance.studentId == studentId
+        && attendance.get('faceVerified', false) == true
+        && request.resource.data.locationIsMocked == false
+        // Enforce the live score policy here, once. The attendance rule
+        // requires this new receipt to be created in the same transaction.
+        && attendance.get('faceSimilarity', 0) >= faceMatchThreshold()
+        && request.resource.data.capturedAccuracyMeters is number
+        && request.resource.data.capturedAccuracyMeters > 0
+        && request.resource.data.capturedAccuracyMeters <= 100
+        && request.resource.data.capturedLatitude is number
+        && request.resource.data.capturedLatitude >= -90
+        && request.resource.data.capturedLatitude <= 90
+        && request.resource.data.capturedLongitude is number
+        && request.resource.data.capturedLongitude >= -180
+        && request.resource.data.capturedLongitude <= 180
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'uid', 'studentId', 'eventId', 'eventName', 'attendanceAction',
+          'capturedAt', 'capturedLatitude', 'capturedLongitude',
+          'capturedAccuracyMeters',
+          'locationIsMocked', 'status',
+          'attendanceStatus', 'createdAt'
+        ]);
+    }
+
+    function reservedOnlineCaptureWindow(eventData, attendance) {
+      let action = attendance.get('onlineAttendanceAction', '');
+      let capturedAt = attendance.get('onlineCapturedAt', null);
+      let path = /databases/$(database)/documents/attendanceSubmissions/$(attendance.eventId + '__' + attendance.studentId + '__' + action);
+      let marker = get(path).data;
+      let completed = getAfter(path).data;
+      let opening = action == 'signIn' ? eventData.get('eventStartedAt', null)
+        : eventData.get('outStart', eventData.get('signOutStart', null));
+      let cutoff = action == 'signIn' ? eventData.get('signInCutoff', null)
+        : eventData.get('eventClosedAt', null);
+      let started = marker.get('onlineAttempt', false) == true
+        ? marker.createdAt : marker.capturedAt;
+      return action in ['signIn', 'signOut'] && opening is timestamp
+        && capturedAt is timestamp && capturedAt <= request.time && capturedAt >= opening
+        && (marker.get('onlineAttempt', false) == true || capturedAt == marker.capturedAt)
+        && capturedAt >= marker.capturedAt
+        && marker.uid == request.auth.uid && marker.studentId == attendance.studentId
+        && marker.eventId == attendance.eventId && marker.action == action
+        && marker.requestId == (action == 'signIn' ? attendance.signInRequestId : attendance.signOutRequestId)
+        && marker.state == 'pending'
+        && marker.createdAt + duration.value(120, 's') > request.time
+        && (eventData.get('status', '') != 'closed' || marker.createdAt <= eventData.eventClosedAt)
+        && (cutoff == null || started <= cutoff)
+        && (action != 'signOut' || eventData.get('noSignOut', false) != true)
+        && completed.state == 'completed' && completed.requestId == marker.requestId;
+    }
+
+    function validOnlineAttendanceMutation(eventData, after, before, existed) {
+      let action = after.get('onlineAttendanceAction', '');
+      let capturedAt = after.get('onlineCapturedAt', null);
+      let oldStatus = existed ? attendanceStatusOf(before) : 'absent';
+      let closed = eventData.get('status', '') == 'closed'
+        && eventData.get('attendancePhase', '') in ['finalizing', 'closed'];
+      let nextStatus = (action == 'signIn' && closed && eventData.get('noSignOut', false) == true)
+        || (action == 'signIn' && oldStatus == 'outOnly')
+        || (action == 'signOut' && oldStatus == 'inOnly')
+        ? 'present' : action == 'signIn' ? 'inOnly' : 'outOnly';
+      let points = closed ? offlinePointsForStatus(eventData, nextStatus) : 0;
+      let timeIn = after.get('timeIn', null);
+      let timeOut = after.get('timeOut', null);
+      let cutoff = action == 'signIn' ? eventData.get('signInCutoff', null)
+        : eventData.get('eventClosedAt', null);
+      return (eventData.get('attendancePhase', '') == 'finalizing'
+          || (cutoff is timestamp && capturedAt is timestamp && capturedAt > cutoff)
+          ? reservedOnlineCaptureWindow(eventData, after)
+          : offlineAttendanceWindowIsValid(eventData, action, capturedAt))
+        && eventData.pointsPerSignature is number && eventData.pointsPerSignature > 0
+        && oldStatus != 'present'
+        && (!existed || before.get('uid', null) == request.auth.uid
+          || (before.get('uid', null) == null && before.studentId == after.studentId))
+        && after.uid == request.auth.uid
+        && after.get('manualStatus', null) == null
+        && after.attendanceStatus == nextStatus && after.appliedStatus == nextStatus
+        && after.studentTotalsApplied == true
+        && after.appliedServicePoints == points && after.servicePoints == points
+        && after.pointsFinalized == closed
+        && after.get('pointsFinalizedAt', null) == (closed ? request.time : null)
+        && after.faceVerified == true && after.faceVerifiedAt == capturedAt
+        && after.attendanceSource == 'online'
+        && after.updatedAt == request.time
+        && after.createdAt == (existed ? before.get('createdAt', null) : request.time)
+        && (action == 'signIn'
+          ? oldStatus != 'inOnly' && timeIn == capturedAt
+            && timeOut == (oldStatus == 'outOnly' ? before.get('timeOut', null) : null)
+            && after.get('creditedTimeIn', false) == false
+            && after.get('creditedTimeOut', false)
+              == ((closed && eventData.get('noSignOut', false) == true)
+                || (oldStatus == 'outOnly' && !(before.get('timeOut', null) is timestamp)))
+            && after.get('signInRequestId', '').matches('^[a-zA-Z0-9_-]{16,100}$')
+            && after.get('signOutRequestId', null) == before.get('signOutRequestId', null)
+          : action == 'signOut' && oldStatus != 'outOnly' && timeOut == capturedAt
+            && timeIn == (oldStatus == 'inOnly' ? before.get('timeIn', null) : null)
+            && after.get('creditedTimeOut', false) == false
+            && after.get('creditedTimeIn', false)
+              == (oldStatus == 'inOnly' && !(before.get('timeIn', null) is timestamp))
+            && after.get('signOutRequestId', '').matches('^[a-zA-Z0-9_-]{16,100}$')
+            && after.get('signInRequestId', null) == before.get('signInRequestId', null))
+        && after.diff(before).affectedKeys().hasOnly([
+          'eventId', 'uid', 'studentId', 'attendanceStatus', 'manualStatus',
+          'faceVerified', 'faceVerifiedAt', 'attendanceSource',
+          'onlineAttendanceAction', 'onlineCapturedAt',
+          'studentTotalsApplied', 'appliedStatus', 'appliedServicePoints',
+          'pointsFinalized', 'pointsFinalizedAt', 'servicePoints',
+          'signInRequestId', 'signOutRequestId', 'timeIn', 'timeOut',
+          'creditedTimeIn', 'creditedTimeOut', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function studentMayWriteAttendance(eventId, attendanceId) {
+      let eventPath = /databases/$(database)/documents/events/$(eventId);
+      let profilePath = /databases/$(database)/documents/students/$(studentRecordId(request.auth.uid));
+      let profile = get(profilePath).data;
+      let attendancePath = /databases/$(database)/documents/events/$(eventId)/attendance/$(attendanceId);
+      let existed = exists(attendancePath);
+      let before = existed ? resource.data : {};
+      let after = request.resource.data;
+      return noBlockingExcuse(eventId) && activeAttendanceProfile(profile)
+        && attendanceId == profile.studentId
+        && exists(eventPath)
+        && after.studentId == profile.studentId && after.eventId == eventId
+        && validOnlineAttendanceMutation(get(eventPath).data, after, before, existed)
+        && eventSummaryMatchesAttendance(eventPath)
+        && getAfter(profilePath).data.updatedAt == request.time
+        && getAfter(profilePath).data.lastAttendanceEventId == eventId;
+    }
+
+    function validEventPhaseTransition() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return (
+          resource.data.status == 'upcoming'
+          && resource.data.attendancePhase == 'waiting'
+          && resource.data.startTime is timestamp
+          && resource.data.startTime <= request.time
+          && request.resource.data.status == 'ongoing'
+          && request.resource.data.attendancePhase == 'signInOpen'
+          && request.resource.data.eventStartedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && changed.hasOnly([
+            'status', 'attendancePhase', 'eventStartedAt', 'updatedAt'
+          ])
+        )
+        || (
+          resource.data.status == 'ongoing'
+          && resource.data.attendancePhase == 'signInOpen'
+          && request.resource.data.status == 'ongoing'
+          && request.resource.data.attendancePhase == 'signInClosed'
+          && request.resource.data.signInCutoff == request.time
+          && request.resource.data.updatedAt == request.time
+          && changed.hasOnly(['attendancePhase', 'signInCutoff', 'updatedAt'])
+        )
+        || (
+          resource.data.status == 'ongoing'
+          && resource.data.attendancePhase == 'signInClosed'
+          && request.resource.data.status == 'ongoing'
+          && request.resource.data.attendancePhase == 'signOutOpen'
+          && request.resource.data.noSignOut == false
+          && request.resource.data.outStart == request.time
+          && request.resource.data.updatedAt == request.time
+          && changed.hasOnly([
+            'attendancePhase', 'noSignOut', 'outStart', 'updatedAt'
+          ])
+        )
+        || (
+          (
+            resource.data.status == 'ongoing'
+            && resource.data.attendancePhase in [
+              'signInClosed', 'signOutOpen', 'finalizing'
+            ]
+          )
+          || (
+            resource.data.status == 'closed'
+            && resource.data.attendanceFinalized != true
+          )
+        )
+        && request.resource.data.attendancePhase == 'finalizing'
+        && request.resource.data.status == 'closed'
+        && request.resource.data.attendanceFinalized == false
+        && request.resource.data.noSignOut is bool
+        && request.resource.data.updatedAt == request.time
+        && (
+          request.resource.data.eventClosedAt == request.time
+          || request.resource.data.eventClosedAt == resource.data.get('eventClosedAt', null)
+        )
+        && changed.hasOnly([
+          'status', 'attendancePhase', 'noSignOut', 'attendanceFinalized',
+          'eventClosedAt', 'updatedAt'
+        ])
+        || (
+          resource.data.attendancePhase == 'finalizing'
+          && request.resource.data.status == 'closed'
+          && request.resource.data.attendancePhase == 'closed'
+          && request.resource.data.attendanceFinalized == true
+          && request.resource.data.attendanceRosterSize is int
+          && request.resource.data.attendanceFinalizedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && changed.hasOnly([
+            'status', 'attendancePhase', 'attendanceRosterSize',
+            'attendanceFinalized', 'attendanceFinalizedAt', 'updatedAt'
+          ])
+        )
+        || (
+          resource.data.pointsReconciliationPending == true
+          && request.resource.data.pointsReconciliationPending == false
+          && request.resource.data.updatedAt == request.time
+          && changed.hasOnly(['pointsReconciliationPending', 'updatedAt'])
+        );
+    }
+
+    // Only trusted administrators may publish a rebuilt event summary.
+    // Rules cannot aggregate a collection; the client reads actual attendance
+    // from the server and guards its scan against concurrent event updates.
+    function validClosedEventSummaryWrite() {
+      let data = request.resource.data;
+      let changed = data.diff(resource.data).affectedKeys();
+      let finishing = resource.data.attendancePhase == 'finalizing';
+      return (finishing
+          || (resource.data.status == 'closed'
+            && resource.data.attendanceFinalized == true))
+        && data.status == 'closed'
+        && data.attendancePhase == 'closed'
+        && data.attendanceFinalized == true
+        && (!finishing || (data.attendanceFinalizedAt == request.time
+          && data.attendanceRosterSize is int && data.attendanceRosterSize >= 0))
+        && data.absent is int && data.absent >= 0
+        && data.present is int && data.present >= 0
+        && data.inOnly is int && data.inOnly >= 0
+        && data.outOnly is int && data.outOnly >= 0
+        && data.excused is int && data.excused >= 0
+        && data.attendanceCount == data.absent + data.present
+          + data.inOnly + data.outOnly + data.excused
+        && data.totalServicePoints is number && data.totalServicePoints >= 0
+        && data.attendanceSummaryVersion == 1
+        && data.attendanceSummaryRebuiltAt == request.time
+        && data.updatedAt == request.time
+        && changed.hasOnly([
+          'absent', 'present', 'inOnly', 'outOnly', 'excused',
+          'attendanceCount', 'totalServicePoints', 'attendanceSummaryVersion',
+          'attendanceSummaryRebuiltAt', 'updatedAt', 'status', 'attendancePhase',
+          'attendanceRosterSize', 'attendanceFinalized', 'attendanceFinalizedAt'
+        ]);
+    }
+
+    function validEventDetailsEdit() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && resource.data.status == 'upcoming'
+        && resource.data.attendancePhase == 'waiting'
+        && changed.hasOnly([
+          'eventName', 'description', 'locationName', 'radiusMeters',
+          'pointsPerSignature', 'date', 'startTime', 'latitude',
+          'longitude', 'locationType', 'locationId', 'updatedBy', 'updatedAt'
+        ])
+        && request.resource.data.get('locationType', 'preset') in ['preset', 'custom']
+        && request.resource.data.eventName is string
+        && request.resource.data.locationName is string
+        && request.resource.data.radiusMeters is number
+        && request.resource.data.radiusMeters > 0
+        && request.resource.data.radiusMeters <= 5000
+        && request.resource.data.pointsPerSignature is int
+        && request.resource.data.pointsPerSignature > 0
+        && request.resource.data.date is timestamp
+        && request.resource.data.startTime is timestamp
+        && request.resource.data.latitude is number
+        && request.resource.data.latitude >= -90
+        && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number
+        && request.resource.data.longitude >= -180
+        && request.resource.data.longitude <= 180;
+    }
+
+    function attendanceStudentExistsForAdmin(data) {
+      let mapping = get(/databases/$(database)/documents/student_ids/$(data.studentId)).data;
+      let id = data.get('studentRecordId', mapping.get('studentRecordId', mapping.get('uid', '')));
+      let profile = get(/databases/$(database)/documents/students/$(id)).data;
+      return id is string && id.size() > 0 && profile.studentId == data.studentId
+        && profile.get('accountStatus', '') != 'deleting';
+    }
+
+    function ownsAttendance(data) {
+      return isAttendanceStudent()
+        && data.studentId is string
+        && data.studentId == get(/databases/$(database)/documents/students/$(studentRecordId(request.auth.uid))).data.studentId
+        && (data.get('uid', null) == null || data.uid == request.auth.uid);
+    }
+
+    function ownsExcuse(data) {
+      return isStudent()
+        && data.uid == request.auth.uid
+        && data.studentId is string
+        && ownsStudentId(data.studentId);
+    }
+
+    // Supports attendance documents keyed by UID or Student ID.
+    // Attendance reads must also work while the verification claim is false.
+    function ownsAttendanceKey(attendanceId) {
+      return isAttendanceStudent()
+        && (attendanceId == request.auth.uid
+          || attendanceId == get(/databases/$(database)/documents/students/$(studentRecordId(request.auth.uid))).data.studentId);
+    }
+
+    function hasRecordedSignIn(eventId, attendanceId) {
+      let attendancePath =
+        /databases/$(database)/documents/events/$(eventId)/attendance/$(attendanceId);
+
+      return exists(attendancePath)
+        && (
+          get(attendancePath).data.get('timeIn', null) != null
+          || get(attendancePath).data.get('attendanceStatus', '')
+            in ['present', 'inOnly', 'outOnly']
+        );
+    }
+
+    function maySubmitExcuse(eventId, studentId) {
+      // Upcoming events can receive excuse letters.
+      // A recorded sign-in blocks submission.
+      return !hasRecordedSignIn(eventId, request.auth.uid)
+        && !hasRecordedSignIn(eventId, studentId);
+    }
+
+    function validUnenrolledPrivate(data, uid) {
+      return data.uid == uid && data.email is string && data.emailVerified == true
+        && data.keys().hasOnly(['uid', 'email', 'emailVerified']);
+    }
+    function validRegistrationPrivate(uid) {
+      let d = request.resource.data;
+      let account = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+      return owns(uid) && verifiedEmail()
+        && !exists(/databases/$(database)/documents/users/$(uid))
+        && account.role == 'student' && account.uid == uid
+        && validUnenrolledPrivate(d, uid) && d.email == request.auth.token.email
+        && account.email == d.email && account.emailVerified == true
+        && getAfter(/databases/$(database)/documents/students/$(studentRecordAfter(uid))).data.faceEnrolled == false;
+    }
+
+    function validFaceEmbedding(data) {
+      return data.uid == request.auth.uid
+        && data.email is string
+        && data.faceEmbedding is list
+        && data.faceEmbedding.size() == 128
+        && data.embeddingDimension == 128
+        && data.embeddingModel == 'facenet128'
+        && data.embeddingModelVersion == '1.0-box-rgb-prewhiten';
+    }
+
+    // Account deletion is orchestrated by an administrator's app.
+    function deletingStudent(uid) {
+      let path = /databases/$(database)/documents/students/$(optionalStudentRecordId(uid));
+      return uid is string && uid.size() > 0 && exists(path)
+        && get(path).data.get('accountStatus', '') == 'deleting'
+        && get(path).data.get('deletionAuditId', '') is string;
+    }
+
+
+
+    function mayCleanStudentData(data) {
+      return false; // Student data is archived by the server, never client-purged.
+    }
+
+
+
+
+
+    function validStudentDeletionEventSummary() {
+      let after = request.resource.data;
+      let uid = after.get('lastStudentDeletionUid', '');
+      return isAdmin() && deletingStudent(uid)
+        && resource.data.get('attendancePhase', '') != 'finalizing'
+        && after.updatedAt == request.time
+        && after.attendanceSummaryUpdatedAt == request.time
+        && after.attendanceSummaryVersion == 1
+        && after.present is int && after.present >= 0
+        && after.absent is int && after.absent >= 0
+        && after.inOnly is int && after.inOnly >= 0
+        && after.outOnly is int && after.outOnly >= 0
+        && after.excused is int && after.excused >= 0
+        && after.attendanceCount == after.present + after.absent + after.inOnly + after.outOnly + after.excused
+        && after.totalServicePoints is number && after.totalServicePoints >= 0
+        && after.diff(resource.data).affectedKeys().hasOnly([
+          'present', 'absent', 'inOnly', 'outOnly', 'excused',
+          'attendanceCount', 'totalServicePoints', 'attendanceSummaryVersion',
+          'lastStudentDeletionUid', 'updatedAt', 'attendanceSummaryUpdatedAt',
+          'attendanceCounterBase'
+        ]);
+    }
+
+    // Eligible students.
+
+    match /eligible_students/{studentId} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+
+      allow create: if maintenanceWritable() && (isAdmin()
+        && request.resource.data.firstName is string
+        && request.resource.data.lastName is string
+        && request.resource.data.yearLevel is int
+        && request.resource.data.section is string
+        && request.resource.data.isActive is bool);
+
+      allow update: if maintenanceWritable() && (isAdmin() && resource.data.get('trashed', false) != true
+        || (
+          verifiedEmail()
+          && resource.data.isActive == true
+          && resource.data.claimedBy == null
+          && request.resource.data.claimedBy == request.auth.uid
+          && request.resource.data.claimedAt == request.time
+          && getAfter(/databases/$(database)/documents/students/$(studentRecordAfter(request.auth.uid))).data.studentId == studentId
+          && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student' 
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'claimedBy',
+              'claimedAt'
+            ])
+        ));
+
+      allow delete: if maintenanceWritable() && (isAdmin() && resource.data.get('trashed', false) != true);
+    }
+
+    // Student ID mappings.
+
+    match /student_ids/{studentId} {
+      allow create: if maintenanceAuditWritable() && isAdmin()
+        && request.resource.data.uid == null
+        && request.resource.data.studentId == studentId
+        && request.resource.data.studentRecordId is string
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/students/$(request.resource.data.studentRecordId)).data.studentId == studentId
+        && getAfter(/databases/$(database)/documents/eligible_students/$(studentId)).data.claimedBy == null
+        && request.resource.data.keys().hasOnly(['studentId', 'studentRecordId', 'uid', 'createdAt']);
+      allow update: if maintenanceAuditWritable() && (
+        (isAdmin() && resource.data.get('trashed', false) != true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentRecordId'])
+          && request.resource.data.studentRecordId == resource.data.uid)
+        || (verifiedEmail() && resource.data.get('uid', null) == null
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.studentRecordId == resource.data.studentRecordId
+          && request.resource.data.claimedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'claimedAt'])
+          && validRosterClaimFor(request.resource.data.studentRecordId, studentId)));
+
+      allow get: if signedIn();
+      allow list: if isAdmin();
+
+      allow create: if maintenanceWritable() && (verifiedEmail()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentId == studentId
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'studentId',
+          'uid',
+          'createdAt'
+        ])
+        && getAfter(
+          /databases/$(database)/documents/eligible_students/$(studentId)
+        ).data.claimedBy == request.auth.uid);
+
+      allow update: if maintenanceWritable() && (false);
+      allow delete: if maintenanceWritable() && (false); // Student identity is reserved until super-admin purge.
+    }
+
+    // User accounts.
+
+    // The Authentication token, not a client field, authorizes an email change.
+    // Both mirrors must agree after the atomic write. All other fields are frozen.
+    function validOwnVerifiedEmailUpdate(uid, counterpartCollection) {
+      let after = request.resource.data;
+      let account = get(/databases/$(database)/documents/users/$(uid)).data;
+      let counterpart = getAfter(/databases/$(database)/documents/$(counterpartCollection)/$(uid)).data;
+      return owns(uid) && verifiedEmail()
+        && account.isActive == true
+        && account.role in ['student', 'admin', 'superAdmin']
+        && after.diff(resource.data).affectedKeys().hasOnly([
+          'email', 'emailVerified', 'emailUpdatedAt'
+        ])
+        && after.email == request.auth.token.email
+        && after.emailVerified == true
+        && after.emailUpdatedAt == request.time
+        && counterpart.email == after.email
+        && counterpart.emailVerified == true;
+    }
+
+    match /users/{uid} {
+      allow create: if maintenanceAuditWritable() && owns(uid) && verifiedEmail()
+        && request.resource.data.uid == uid && request.resource.data.role == 'student'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == true && request.resource.data.isActive == true
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'studentRecordId', 'accountId', 'role', 'displayName', 'email', 'emailVerified', 'photoUrl', 'isActive', 'createdAt', 'updatedAt'])
+        && validRosterClaimFor(request.resource.data.studentRecordId, request.resource.data.accountId);
+
+      allow get: if owns(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if maintenanceWritable() && (owns(uid) && verifiedEmail()
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == true
+        && getAfter(/databases/$(database)/documents/students/$(studentRecordAfter(uid))).data.studentId == request.resource.data.accountId
+        && request.resource.data.isActive == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'accountId',
+          'role',
+          'displayName',
+          'email',
+          'emailVerified',
+          'photoUrl',
+          'isActive',
+          'createdAt',
+          'updatedAt'
+        ]));
+
+      allow update: if maintenanceWritable() && (isAdmin()
+        && request.resource.data.get('email', null) == resource.data.get('email', null)
+        && request.resource.data.get('emailVerified', null) == resource.data.get('emailVerified', null)
+        && request.resource.data.get('emailUpdatedAt', null) == resource.data.get('emailUpdatedAt', null)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.accountId == resource.data.accountId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          isSuperAdmin()
+          || request.resource.data.role == resource.data.role
+        ));
+
+      allow update: if maintenanceWritable() && (validDirectAdminUserEdit(uid));
+      allow update: if maintenanceWritable() && ((
+          resource.data.role == 'student'
+          && validOwnVerifiedEmailUpdate(uid, 'student_private')
+        ) || (
+          resource.data.role in ['admin', 'superAdmin']
+          && getAfter(/databases/$(database)/documents/admins/$(uid)).data.isActive == true
+          && validOwnVerifiedEmailUpdate(uid, 'admins')
+        ));
+
+      // Final profile deletion follows Auth confirmation in the app.
+      allow delete: if maintenanceWritable() && (false);
+    }
+
+    // Super-admin-only direct administration. Identity changes are atomic.
+    function validDirectAdminProfileEdit(uid) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let user = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+      let oldMap = /databases/$(database)/documents/admin_ids/$(before.adminId);
+      let newMap = /databases/$(database)/documents/admin_ids/$(after.adminId);
+      return isSuperAdmin() && before.role == 'admin'
+        && before.get('deletionStatus', '') != 'deleting'
+        && after.adminId is string && after.adminId.matches('^[A-Z0-9-]{3,30}$')
+        && after.fullName is string && after.fullName.size() > 0 && after.fullName.size() <= 150
+        && after.position is string && after.position.size() > 0 && after.position.size() <= 150
+        && after.updatedBy == request.auth.uid && after.updatedAt == request.time
+        && after.diff(before).affectedKeys().hasOnly(['adminId', 'fullName', 'position', 'updatedBy', 'updatedAt'])
+        && user.role == 'admin' && user.accountId == after.adminId && user.displayName == after.fullName
+        && getAfter(newMap).data.uid == uid
+        && (!exists(oldMap) || get(oldMap).data.uid == uid)
+        && (before.adminId == after.adminId || !existsAfter(oldMap));
+    }
+
+    function validDirectAdminUserEdit(uid) {
+      let after = request.resource.data;
+      let profile = getAfter(/databases/$(database)/documents/admins/$(uid)).data;
+      return isSuperAdmin() && resource.data.role == 'admin'
+        && profile.role == 'admin' && profile.get('deletionStatus', '') != 'deleting'
+        && after.updatedAt == request.time
+        && after.diff(resource.data).affectedKeys().hasOnly(['accountId', 'displayName', 'updatedAt'])
+        && after.accountId == profile.adminId && after.displayName == profile.fullName
+        && getAfter(/databases/$(database)/documents/admin_ids/$(after.accountId)).data.uid == uid;
+    }
+
+    function adminIsDeleting(uid) {
+      let p = /databases/$(database)/documents/admins/$(uid);
+      return uid is string && uid != '' && exists(p)
+        && get(p).data.role == 'admin'
+        && get(p).data.get('deletionStatus', '') == 'deleting';
+    }
+
+
+
+
+
+    // Administrator profiles.
+
+    match /admins/{uid} {
+      allow get: if owns(uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if maintenanceWritable() && (false);
+      allow update: if maintenanceWritable() && (validDirectAdminProfileEdit(uid));
+      allow update: if maintenanceWritable() && (resource.data.isActive == true
+        && resource.data.role in ['admin', 'superAdmin']
+        && validOwnVerifiedEmailUpdate(uid, 'users'));
+      allow delete: if maintenanceWritable() && (false);
+    }
+
+    // Admin ID mappings.
+
+    match /admin_ids/{adminId} {
+      allow get: if signedIn();
+      allow list: if isSuperAdmin();
+      allow update: if maintenanceWritable() && (false);
+      allow create: if maintenanceWritable() && (isSuperAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'adminId', 'createdAt'])
+        && request.resource.data.adminId == adminId
+        && request.resource.data.createdAt == request.time
+        && adminId.matches('^[A-Z0-9-]{3,30}$')
+        && getAfter(/databases/$(database)/documents/admins/$(request.resource.data.uid)).data.adminId == adminId
+        && getAfter(/databases/$(database)/documents/admins/$(request.resource.data.uid)).data.role == 'admin'
+        && getAfter(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.accountId == adminId);
+      allow delete: if maintenanceWritable() && ((isSuperAdmin()
+        && getAfter(/databases/$(database)/documents/admins/$(resource.data.uid)).data.role == 'admin'
+        && getAfter(/databases/$(database)/documents/admins/$(resource.data.uid)).data.adminId != adminId
+        && getAfter(/databases/$(database)/documents/users/$(resource.data.uid)).data.accountId
+          == getAfter(/databases/$(database)/documents/admins/$(resource.data.uid)).data.adminId
+        && getAfter(/databases/$(database)/documents/admin_ids/$(getAfter(/databases/$(database)/documents/admins/$(resource.data.uid)).data.adminId)).data.uid == resource.data.uid));
+    }
+
+    function validRosterCreate(id) {
+      let d = request.resource.data;
+      let e = getAfter(/databases/$(database)/documents/eligible_students/$(d.studentId)).data;
+      let m = getAfter(/databases/$(database)/documents/student_ids/$(d.studentId)).data;
+      return d.uid == null && d.registrationStatus == 'unregistered'
+        && m.studentRecordId == id && m.uid == null && e.claimedBy == null
+        && d.firstName == e.firstName && d.lastName == e.lastName
+        && d.yearLevel == e.yearLevel && d.section == e.section
+        && d.accountStatus in ['active', 'inactive'] && d.faceEnrolled == false
+        && d.createdAt == request.time && d.updatedAt == request.time && d.eligibleSince == request.time
+        && d.absent == 0 && d.present == 0 && d.inOnly == 0 && d.outOnly == 0 && d.excused == 0 && d.servicingPoints == 0
+        && d.keys().hasOnly(['uid', 'studentId', 'firstName', 'middleName', 'lastName', 'yearLevel', 'section', 'registrationStatus', 'accountStatus', 'faceEnrolled', 'servicingPoints', 'absent', 'present', 'inOnly', 'outOnly', 'excused', 'eligibleSince', 'createdAt', 'updatedAt']);
+    }
+    function validRosterClaimFor(id, studentId) {
+      let before = get(/databases/$(database)/documents/students/$(id)).data;
+      let after = getAfter(/databases/$(database)/documents/students/$(id)).data;
+      let account = getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let mapping = getAfter(/databases/$(database)/documents/student_ids/$(studentId)).data;
+      let eligible = getAfter(/databases/$(database)/documents/eligible_students/$(studentId)).data;
+      return verifiedEmail() && before.registrationStatus == 'unregistered' && before.uid == null
+        && before.accountStatus == 'active' && before.studentId == studentId
+        && after.uid == request.auth.uid && after.studentId == studentId
+        && after.registrationStatus == 'registered' && after.faceEnrolled == false
+        && after.registeredAt == request.time && after.updatedAt == request.time
+        && after.diff(before).affectedKeys().hasOnly(['uid', 'registrationStatus', 'registeredAt', 'faceEnrolled', 'updatedAt'])
+        && account.role == 'student' && account.accountId == studentId && account.studentRecordId == id
+        && mapping.uid == request.auth.uid && mapping.studentRecordId == id
+        && eligible.isActive == true && eligible.claimedBy == request.auth.uid
+        && validUnenrolledPrivate(getAfter(/databases/$(database)/documents/student_private/$(request.auth.uid)).data, request.auth.uid);
+    }
+    function validRosterClaim(id) {
+      return validRosterClaimFor(id, resource.data.studentId);
+    }
+
+    // Student profiles.
+
+    match /students/{uid} {
+      allow update: if maintenanceAuditWritable() && signedIn()
+        && resource.data.get('uid', null) == request.auth.uid
+        && validFirstFace(request.auth.uid);
+
+      allow create: if maintenanceAuditWritable() && isAdmin() && validRosterCreate(uid);
+      allow update: if resource.data.get('registrationStatus', '') == 'unregistered'
+        && resource.data.get('uid', null) == null && verifiedEmail()
+        && maintenanceAuditWritable() && validRosterClaim(uid);
+
+      allow get: if owns(uid) || (signedIn() && resource.data.get('uid', null) == request.auth.uid) || isAdmin() || isFaceAdmin();
+      allow list: if isAdmin();
+
+      allow create: if maintenanceWritable() && (owns(uid) && verifiedEmail()
+        && request.resource.data.uid == uid
+        && request.resource.data.studentId is string
+        && request.resource.data.firstName is string
+        && request.resource.data.lastName is string
+        && request.resource.data.yearLevel is int
+        && request.resource.data.section is string
+        && request.resource.data.get('eventsAttended', 0) == 0
+        && request.resource.data.get('absences', 0) == 0
+        && request.resource.data.get('present', 0) == 0
+        && request.resource.data.get('absent', 0) == 0
+        && request.resource.data.get('inOnly', 0) == 0
+        && request.resource.data.get('outOnly', 0) == 0
+        && request.resource.data.get('excused', 0) == 0
+        && request.resource.data.get('servicingPoints', 0) == 0
+        && request.resource.data.faceEnrolled == false
+        && request.resource.data.accountStatus == 'active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'studentId',
+          'firstName',
+          'middleName',
+          'lastName',
+          'programId',
+          'programName',
+          'majorId',
+          'majorName',
+          'yearLevel',
+          'section',
+          'eventsAttended',
+          'absences',
+          'present',
+          'absent',
+          'inOnly',
+          'outOnly',
+          'excused',
+          'servicingPoints',
+          'faceEnrolled',
+          'accountStatus',
+          'createdAt',
+          'updatedAt'
+        ])
+        && getAfter(
+          /databases/$(database)/documents/eligible_students/$(request.resource.data.studentId)
+        ).data.claimedBy == request.auth.uid
+        && getAfter(
+          /databases/$(database)/documents/student_private/$(uid)
+        ).data.uid == uid
+        && validUnenrolledPrivate(getAfter(
+          /databases/$(database)/documents/student_private/$(uid)
+        ).data, uid));
+
+      // Profile edits are direct; identity migration remains privileged.
+      allow update: if maintenanceWritable() && (isAdmin()
+        && resource.data.get('accountStatus', '') != 'deleting'
+        && request.resource.data.get('accountStatus', '') != 'deleting'
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && ((!request.resource.data.keys().hasAny(['cleared', 'uncleared']))
+          || (request.resource.data.get('cleared', false) == true && !request.resource.data.keys().hasAny(['uncleared']))
+          || (request.resource.data.get('uncleared', false) == true && !request.resource.data.keys().hasAny(['cleared']))));
+
+      allow update: if maintenanceWritable() && (false); // Legacy client deletion markers are retired.
+      allow update: if maintenanceWritable() && (validAttendanceSummaryUpdate(uid));
+
+      allow delete: if maintenanceWritable() && (false); // Managed by the server trash workflow.
+    }
+
+    // Private biometric data.
+
+    match /student_private/{uid} {
+      // Direct comparison needs existing documents. These contain email as well
+      // as embeddings: rules cannot expose selected fields of one document.
+      allow get: if owns(uid) || verifiedEmail() || isAttendanceStudent() || ownFaceStudent(request.auth.uid);
+      allow list: if verifiedEmail() || isAttendanceStudent() || ownFaceStudent(request.auth.uid);
+      allow update: if maintenanceAuditWritable() && validFaceReplacement(uid);
+
+      allow create: if maintenanceWritable() && validRegistrationPrivate(uid);
+      allow create, update: if maintenanceAuditWritable() && validFirstFace(uid);
+
+      allow update: if maintenanceWritable() && (get(/databases/$(database)/documents/users/$(uid)).data.role == 'student'
+        && validOwnVerifiedEmailUpdate(uid, 'users'));
+      allow delete: if maintenanceWritable() && (false); // Managed by the server trash workflow.
+    }
+
+    // Duplicate-face checking is disabled. New enrollments are stored only
+    // in student_private. Keep legacy templates available for admin cleanup.
+    match /registration_face_state/{stateId} {
+      allow read: if false;
+      allow write: if maintenanceWritable() && (false);
+    }
+
+    match /registration_faces/{uid} {
+      allow get, list: if isAdmin();
+      allow create, update: if maintenanceWritable() && (false);
+      allow delete: if maintenanceWritable() && (false); // Managed by the server trash workflow.
+    }
+
+    // Facial-data replacements: approvals are single use and expire server-side.
+    // Face-change access intentionally does not require isActive/accountStatus
+    // to be active. Roles, identity mapping, deletion and maintenance still apply.
+    function isFaceAdmin() {
+      let user = userData();
+      let admin = get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+      return hasUserProfile() && user.role in ['admin', 'superAdmin']
+        && admin.role == user.role
+        && admin.get('deletionStatus', '') != 'deleting';
+    }
+    function ownFaceStudent(uid) {
+      let profile = get(/databases/$(database)/documents/students/$(studentRecordId(uid))).data;
+      let studentId = profile.studentId;
+      return owns(uid) && hasUserProfile() && userData().role == 'student'
+        && profile.get('accountStatus', '') != 'deleting'
+        && studentId is string && studentId.size() > 0
+        && get(/databases/$(database)/documents/student_ids/$(studentId)).data.uid == uid;
+    }
+    function validFirstFace(uid) {
+      let path = /databases/$(database)/documents/students/$(studentRecordId(uid));
+      let before = get(path).data;
+      let after = getAfter(path).data;
+      let privatePath = /databases/$(database)/documents/student_private/$(uid);
+      let previous = exists(privatePath) ? get(privatePath).data : {};
+      let face = getAfter(privatePath).data;
+      return ownFaceStudent(uid) && before.get('faceEnrolled', false) == false
+        && !previous.keys().hasAny(['faceEmbedding', 'embeddingModel',
+          'embeddingModelVersion', 'embeddingDimension', 'biometricConsentAt', 'biometricUpdatedAt'])
+        && after.faceEnrolled == true && after.updatedAt == request.time
+        && after.diff(before).affectedKeys().hasOnly(['faceEnrolled', 'updatedAt'])
+        && validFaceEmbedding(face)
+        && face.biometricConsentAt == request.time && face.biometricUpdatedAt == request.time
+        && (exists(privatePath)
+          ? face.diff(previous).affectedKeys().hasOnly(['faceEmbedding', 'embeddingModel',
+              'embeddingModelVersion', 'embeddingDimension', 'biometricConsentAt', 'biometricUpdatedAt'])
+          : face.email == userData().email && face.emailVerified == userData().emailVerified
+            && face.keys().hasOnly(['uid', 'email', 'emailVerified', 'faceEmbedding',
+              'embeddingModel', 'embeddingModelVersion', 'embeddingDimension',
+              'biometricConsentAt', 'biometricUpdatedAt']));
+    }
+
+    function faceRequest(uid) {
+      return get(/databases/$(database)/documents/face_change_requests/$(uid)).data;
+    }
+    function faceAfter(uid) {
+      return getAfter(/databases/$(database)/documents/face_change_requests/$(uid)).data;
+    }
+    function faceRequestBase(uid, d) {
+      let p = get(/databases/$(database)/documents/students/$(studentRecordId(uid))).data;
+      return ownFaceStudent(uid) && d.uid == uid && d.studentId == p.studentId
+        && d.studentName is string && d.studentName.size() > 0 && d.studentName.size() <= 500
+        && d.studentName == userData().displayName
+        && d.requestId is string && d.requestId.size() == 20
+        && d.reason is string && d.reason.size() >= 5 && d.reason.size() <= 500
+        && d.status == 'pending' && d.createdAt == request.time
+        && d.keys().hasOnly(['uid', 'studentId', 'studentName', 'requestId', 'reason', 'status', 'createdAt']);
+    }
+    function faceAudit(uid, id, decision) {
+      return getAfter(/databases/$(database)/documents/audit_logs/$('face_' + id + '_' + decision)).data;
+    }
+    function validFaceReplacement(uid) {
+      let before = faceRequest(uid);
+      let after = faceAfter(uid);
+      let d = request.resource.data;
+      return ownFaceStudent(uid)
+        && before.status == 'approved'
+        && before.approvedAt + duration.value(24, 'h') > request.time
+        && after.status == 'completed' && after.requestId == before.requestId
+        && after.completedAt == request.time
+        && d.diff(resource.data).affectedKeys().hasOnly([
+          'faceEmbedding', 'embeddingModel', 'embeddingModelVersion', 'embeddingDimension',
+          'biometricConsentAt', 'biometricUpdatedAt'])
+        && validFaceEmbedding(d)
+        && d.biometricConsentAt == request.time && d.biometricUpdatedAt == request.time;
+    }
+    match /face_change_requests/{uid} {
+      allow get: if owns(uid) || isFaceAdmin();
+      allow list: if isFaceAdmin();
+      allow create: if maintenanceAuditWritable() && faceRequestBase(uid, request.resource.data);
+      allow update: if maintenanceAuditWritable() && (
+        // A fresh attempt replaces a terminal request; approval cannot be reset.
+        (faceRequestBase(uid, request.resource.data)
+          && request.resource.data.requestId != resource.data.requestId
+          && getAfter(/databases/$(database)/documents/students/$(studentRecordId(uid))/faceChangeRequests/$(resource.data.requestId)).data == resource.data
+          && (resource.data.status in ['rejected', 'completed', 'cancelled']
+            || resource.data.status == 'approved'
+              && resource.data.approvedAt + duration.value(24, 'h') <= request.time))
+        || (ownFaceStudent(uid) && resource.data.status == 'pending'
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.cancelledAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt']))
+        || (isFaceAdmin() && resource.data.status == 'pending'
+          && exists(/databases/$(database)/documents/students/$(studentRecordId(uid)))
+          && get(/databases/$(database)/documents/students/$(studentRecordId(uid))).data.get('accountStatus', '') != 'deleting'
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.reviewedBy == request.auth.uid
+          && request.resource.data.reviewedAt == request.time
+          && request.resource.data.performedByName == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.fullName
+          && request.resource.data.performedByAdminId == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.adminId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'reviewedBy', 'reviewedAt', 'performedByName', 'performedByAdminId', 'approvedAt', 'rejectionReason'])
+          && (request.resource.data.status == 'approved' && request.resource.data.approvedAt == request.time
+            || request.resource.data.status == 'rejected' && request.resource.data.rejectionReason is string
+              && request.resource.data.rejectionReason.size() > 0 && request.resource.data.rejectionReason.size() <= 500)
+          && faceAudit(uid, resource.data.requestId, request.resource.data.status).performedBy == request.auth.uid
+          && faceAudit(uid, resource.data.requestId, request.resource.data.status).faceRequestId == resource.data.requestId)
+        || (ownFaceStudent(uid) && resource.data.status == 'approved'
+          && resource.data.approvedAt + duration.value(24, 'h') > request.time
+          && request.resource.data.status == 'completed'
+          && request.resource.data.completedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'completedAt'])
+          && getAfter(/databases/$(database)/documents/student_private/$(uid)).data.biometricUpdatedAt == request.time
+          && get(/databases/$(database)/documents/student_private/$(uid)).data.biometricUpdatedAt != request.time
+          && faceAudit(uid, resource.data.requestId, 'completed').performedBy == uid
+          && faceAudit(uid, resource.data.requestId, 'completed').faceRequestId == resource.data.requestId)
+      );
+      allow delete: if maintenanceWritable() && (false);
+    }
+    // Preserve terminal requests atomically when submitting a fresh request.
+    match /students/{recordId}/faceChangeRequests/{requestId} {
+      allow get, list: if isFaceAdmin() || (signedIn()
+        && recordId == studentRecordId(request.auth.uid)
+        && ownFaceStudent(request.auth.uid));
+      allow create: if maintenanceAuditWritable() && signedIn()
+        && recordId == studentRecordId(request.auth.uid)
+        && ownFaceStudent(request.auth.uid)
+        && request.resource.data.requestId == requestId
+        && request.resource.data == faceRequest(request.auth.uid)
+        && (request.resource.data.status in ['rejected', 'completed', 'cancelled']
+          || request.resource.data.status == 'approved'
+            && request.resource.data.approvedAt + duration.value(24, 'h') <= request.time)
+        && faceAfter(request.auth.uid).requestId != requestId
+        && faceAfter(request.auth.uid).status == 'pending'
+        && faceAfter(request.auth.uid).createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Audit entries contain the action and identities, never biometric vectors.
+    match /audit_logs/{faceLogId} {
+      allow create: if maintenanceAuditWritable()
+        && request.resource.data.actionType in ['faceChangeReviewed', 'faceChangeCompleted']
+        && request.resource.data.targetUid is string
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 2000
+        && request.resource.data.keys().hasOnly([
+          'performedBy', 'performedByName', 'performedByAdminId', 'targetUid',
+          'faceRequestId', 'actionType', 'action', 'decision', 'createdAt'])
+        && request.resource.data.faceRequestId == faceAfter(request.resource.data.targetUid).requestId
+        && (
+          (isFaceAdmin() && request.resource.data.actionType == 'faceChangeReviewed'
+            && request.resource.data.performedBy == request.auth.uid
+            && request.resource.data.decision in ['approved', 'rejected']
+            && faceLogId == 'face_' + request.resource.data.faceRequestId + '_' + request.resource.data.decision
+            && faceRequest(request.resource.data.targetUid).status == 'pending'
+            && faceAfter(request.resource.data.targetUid).status == request.resource.data.decision
+            && faceAfter(request.resource.data.targetUid).reviewedBy == request.auth.uid
+            && faceAfter(request.resource.data.targetUid).reviewedAt == request.time
+            && request.resource.data.performedByName == faceAfter(request.resource.data.targetUid).performedByName
+            && request.resource.data.performedByAdminId == faceAfter(request.resource.data.targetUid).performedByAdminId)
+          || (ownFaceStudent(request.resource.data.targetUid)
+            && request.resource.data.actionType == 'faceChangeCompleted'
+            && request.resource.data.performedBy == request.auth.uid
+            && faceLogId == 'face_' + request.resource.data.faceRequestId + '_completed'
+            && faceRequest(request.auth.uid).status == 'approved'
+            && faceAfter(request.auth.uid).status == 'completed'
+            && faceAfter(request.auth.uid).completedAt == request.time
+            && request.resource.data.performedByName == faceAfter(request.auth.uid).studentName)
+        );
+    }
+
+    // Only event-creating administrators write this sequence.
+    function validEventSequence() {
+      let after = request.resource.data;
+      let beforeNumber = exists(/databases/$(database)/documents/event_sequences/events)
+        ? get(/databases/$(database)/documents/event_sequences/events).data.lastNumber : 0;
+      let event = getAfter(/databases/$(database)/documents/events/$(after.lastEventId)).data;
+      return isAdmin() && after.lastNumber is int && after.lastNumber == beforeNumber + 1
+        && after.updatedAt == request.time
+        && !exists(/databases/$(database)/documents/events/$(after.lastEventId))
+        && event.createdAt == request.time && event.createdBy == request.auth.uid
+        && event.eventCode.matches('^EVT-0*' + string(after.lastNumber) + '$')
+        && after.keys().hasOnly(['lastNumber', 'lastEventId', 'updatedAt']);
+    }
+    match /event_sequences/{id} {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow delete: if maintenanceWritable() && (false);
+      allow create, update: if maintenanceWritable() && (id == 'events' && validEventSequence());
+    }
+    match /event_codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow update, delete: if maintenanceWritable() && (false);
+      allow create: if maintenanceWritable() && (isAdmin() && code.matches('^EVT-[0-9]{3,}$')
+        && request.resource.data.eventCode == code
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['eventCode', 'eventId', 'createdAt'])
+        && !exists(/databases/$(database)/documents/events/$(request.resource.data.eventId))
+        && getAfter(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.eventCode == code);
+    }
+
+    // Direct maintenance imports: one row, attendance and both summaries save together.
+    function importSuperAdmin() {
+      let a = get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+      return isSuperAdmin() && a.role == 'superAdmin' && a.isActive == true
+        && a.get('deletionStatus', '') != 'deleting';
+    }
+    function importZero(v) { return v < 0 ? 0 : v; }
+    function importOldStatus(b, studentTotals) {
+      return b.size() == 0 || (studentTotals && b.get('studentTotalsApplied', true) == false)
+        ? null : studentTotals ? b.get('appliedStatus', b.get('attendanceStatus', null)) : b.get('attendanceStatus', null);
+    }
+    function importOldPoints(b, studentTotals) {
+      return studentTotals && b.get('studentTotalsApplied', true) == false ? 0
+        : studentTotals ? b.get('appliedServicePoints', b.get('servicePoints', 0)) : b.get('servicePoints', 0);
+    }
+    function importCounters(p, a, b, d, studentTotals) {
+      let oldStatus = importOldStatus(b, studentTotals);
+      let oldPoints = importOldPoints(b, studentTotals);
+      return a.absent == expectedStatusCount(p.get('absent', 0), oldStatus, d.attendanceStatus, 'absent')
+        && a.present == expectedStatusCount(p.get('present', 0), oldStatus, d.attendanceStatus, 'present')
+        && a.inOnly == expectedStatusCount(p.get('inOnly', 0), oldStatus, d.attendanceStatus, 'inOnly')
+        && a.outOnly == expectedStatusCount(p.get('outOnly', 0), oldStatus, d.attendanceStatus, 'outOnly')
+        && a.excused == expectedStatusCount(p.get('excused', 0), oldStatus, d.attendanceStatus, 'excused')
+        && (studentTotals ? a.servicingPoints == importZero(p.get('servicingPoints', 0) - oldPoints + d.servicePoints)
+          : a.totalServicePoints == importZero(p.get('totalServicePoints', 0) - oldPoints + d.servicePoints))
+        && a.updatedAt == request.time;
+    }
+    function importedTimes(e, d) {
+      return e.eventStartedAt is timestamp && e.eventClosedAt is timestamp
+        && e.eventStartedAt <= e.eventClosedAt
+        && (d.timeIn == null || (d.timeIn is timestamp && d.timeIn >= e.eventStartedAt
+          && d.timeIn <= (e.get('signInCutoff', null) is timestamp ? e.signInCutoff : e.eventClosedAt)))
+        && (d.timeOut == null || (d.timeOut is timestamp && e.get('noSignOut', false) != true
+          && d.timeOut >= (e.get('outStart', null) is timestamp ? e.outStart : e.eventStartedAt)
+          && d.timeOut <= e.eventClosedAt))
+        && (d.timeIn == null || d.timeOut == null || d.timeOut >= d.timeIn)
+        && (d.attendanceStatus != 'absent' || d.timeIn == null && d.timeOut == null)
+        && (d.attendanceStatus != 'inOnly' || d.timeOut == null)
+        && (d.attendanceStatus != 'outOnly' || d.timeIn == null);
+    }
+    function validDirectAttendanceImport(eventId, sid) {
+      let d = request.resource.data;
+      let m = get(/databases/$(database)/documents/student_ids/$(sid)).data;
+      let p = get(/databases/$(database)/documents/students/$(d.studentRecordId)).data;
+      let e = get(/databases/$(database)/documents/events/$(eventId)).data;
+      let oldPath = /databases/$(database)/documents/events/$(eventId)/attendance/$(sid);
+      let b = exists(oldPath) ? get(oldPath).data : {};
+      let a = getAfter(/databases/$(database)/documents/students/$(d.studentRecordId)).data;
+      let audit = getAfter(/databases/$(database)/documents/audit_logs/$(d.importOperationId)).data;
+      return importSuperAdmin() && d.eventId == eventId && d.studentId == sid
+        && sid.matches('^[0-9]{2}-[0-9]{5}$')
+        && m.get('studentRecordId', m.get('uid', '')) == d.studentRecordId && m.get('trashed', false) != true
+        && p.studentId == sid && p.get('accountStatus', '') != 'deleting' && d.uid == p.get('uid', null)
+        && (b.size() == 0 || b.studentId == sid && b.get('studentRecordId', d.studentRecordId) == d.studentRecordId
+          && (b.get('uid', null) == null || b.uid == d.uid))
+        && e.status == 'closed' && e.attendancePhase == 'closed' && e.attendanceFinalized == true
+        && e.pointsPerSignature is int && e.pointsPerSignature > 0
+        && d.attendanceStatus in ['absent','present','inOnly','outOnly','excused']
+        && (e.get('noSignOut', false) != true || d.attendanceStatus != 'inOnly')
+        && importedTimes(e, d)
+        && d.servicePoints == offlinePointsForStatus(e, d.attendanceStatus)
+        && d.appliedServicePoints == d.servicePoints && d.appliedStatus == d.attendanceStatus
+        && d.studentTotalsApplied == true && d.pointsFinalized == true && d.pointsFinalizedAt == request.time
+        && d.manualStatus == d.attendanceStatus && d.manualStatusUpdatedBy == request.auth.uid
+        && d.manualStatusUpdatedAt == request.time && d.faceVerified == false
+        && d.creditedTimeIn == false && d.creditedTimeOut == (e.get('noSignOut', false) == true && d.attendanceStatus == 'present')
+        && d.attendanceSource == 'maintenance-import' && d.importOperationId is string && d.importOperationId.size() == 20
+        && d.importOperationId != b.get('importOperationId', '') && d.updatedAt == request.time
+        && d.createdAt == b.get('createdAt', request.time)
+        && d.diff(b).affectedKeys().hasOnly(['eventId','studentId','studentRecordId','uid','attendanceStatus','manualStatus',
+          'manualStatusUpdatedBy','manualStatusUpdatedAt','timeIn','timeOut','creditedTimeIn','creditedTimeOut','faceVerified',
+          'attendanceSource','servicePoints','appliedStatus','appliedServicePoints','studentTotalsApplied','pointsFinalized',
+          'pointsFinalizedAt','createdAt','updatedAt','importOperationId'])
+        && a.lastAttendanceEventId == eventId && importCounters(p, a, b, d, true)
+        && getAfter(/databases/$(database)/documents/events/$(eventId)).data.lastImportStudentId == sid
+        && getAfter(/databases/$(database)/documents/events/$(eventId)).data.updatedAt == request.time
+        && audit.actionType == 'attendanceImported' && audit.eventId == eventId && audit.studentId == sid
+        && audit.studentRecordId == d.studentRecordId && audit.performedBy == request.auth.uid && audit.createdAt == request.time;
+    }
+    function validImportEventTotals(eventId) {
+      let sid = request.resource.data.get('lastImportStudentId', '');
+      let path = /databases/$(database)/documents/events/$(eventId)/attendance/$(sid);
+      let b = exists(path) ? get(path).data : {};
+      let d = getAfter(path).data;
+      return importSuperAdmin() && resource.data.status == 'closed' && resource.data.attendanceFinalized == true
+        && d.importOperationId != b.get('importOperationId', '') && d.updatedAt == request.time
+        && d.studentId == sid && d.eventId == eventId && d.attendanceSource == 'maintenance-import'
+        && request.resource.data.attendanceCount == importZero(resource.data.get('attendanceCount', 0) + (b.size() == 0 ? 1 : 0))
+        && importCounters(resource.data, request.resource.data, b, d, false)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['absent','present','inOnly','outOnly','excused',
+          'attendanceCount','totalServicePoints','lastImportStudentId','updatedAt']);
+    }
+    function validImportedEvent(eventId) {
+      let d = request.resource.data;
+      let audit = getAfter(/databases/$(database)/documents/audit_logs/$(d.importAuditId)).data;
+      return importSuperAdmin() && eventId == d.eventId && eventId.matches('^import_[a-f0-9]{64}$')
+        && !exists(/databases/$(database)/documents/trashed_events/$(eventId))
+        && d.importKey is string && d.importKey.size() <= 100 && d.importKey.matches('^[A-Za-z0-9_-]+$')
+        && d.importAuditId is string && d.importAuditId.size() == 20
+        && d.eventName is string && d.eventName.size() > 0 && d.eventName.size() <= 200
+        && d.description is string && d.description.size() <= 5000
+        && d.date is timestamp && d.startTime is timestamp
+        && d.locationType == 'custom' && d.locationName is string && d.locationName.size() > 0 && d.locationName.size() <= 200
+        && d.latitude is number && d.latitude >= -90 && d.latitude <= 90
+        && d.longitude is number && d.longitude >= -180 && d.longitude <= 180
+        && d.radiusMeters is number && d.radiusMeters >= 1 && d.radiusMeters <= 5000
+        && d.pointsPerSignature is int && d.pointsPerSignature > 0 && d.pointsPerSignature <= 100000
+        && d.noSignOut is bool && d.present == 0 && d.absent == 0 && d.inOnly == 0 && d.outOnly == 0 && d.excused == 0
+        && d.attendanceCount == 0 && d.totalServicePoints == 0 && d.attendanceSummaryVersion == 1
+        && ((d.status == 'upcoming' && d.attendancePhase == 'waiting' && d.attendanceFinalized == false
+            && d.get('eventStartedAt', null) == null && d.eventClosedAt == null && d.outStart == null && d.signInCutoff == null)
+          || (d.status == 'closed' && d.attendancePhase == 'closed' && d.attendanceFinalized == true
+            && d.eventStartedAt is timestamp && d.eventClosedAt is timestamp && d.eventClosedAt >= d.eventStartedAt
+            && (d.signInCutoff == null || d.signInCutoff is timestamp && d.signInCutoff >= d.eventStartedAt && d.signInCutoff <= d.eventClosedAt)
+            && (d.outStart == null || d.noSignOut == false && d.outStart is timestamp && d.outStart >= (d.signInCutoff == null ? d.eventStartedAt : d.signInCutoff) && d.outStart <= d.eventClosedAt)))
+        && d.createdBy == request.auth.uid && d.createdAt == request.time && d.updatedAt == request.time
+        && d.eventCode.matches('^EVT-[0-9]{3,}$')
+        && getAfter(/databases/$(database)/documents/event_codes/$(d.eventCode)).data.eventId == eventId
+        && getAfter(/databases/$(database)/documents/event_sequences/events).data.lastEventId == eventId
+        && getAfter(/databases/$(database)/documents/event_sequences/events).data.updatedAt == request.time
+        && audit.actionType == 'eventImported' && audit.eventId == eventId && audit.performedBy == request.auth.uid && audit.createdAt == request.time
+        && d.keys().hasOnly(['importKey','importAuditId','eventName','description','date','startTime','status','attendancePhase',
+          'pointsPerSignature','noSignOut','locationType','locationName','latitude','longitude','radiusMeters','eventStartedAt','signInCutoff',
+          'outStart','eventClosedAt','attendanceFinalized','eventId','eventCode','present','absent','inOnly','outOnly','excused','attendanceCount',
+          'totalServicePoints','attendanceSummaryVersion','createdBy','createdAt','updatedAt']);
+    }
+    match /audit_logs/{id} {
+      allow create: if request.resource.data.get('actionType', '') in ['eventImported','attendanceImported']
+        && maintenanceAuditWritable() && importSuperAdmin()
+        && request.resource.data.createdAt == request.time && request.resource.data.performedBy == request.auth.uid
+        && request.resource.data.performedByName == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.fullName
+        && request.resource.data.performedByAdminId == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.adminId
+        && request.resource.data.action is string && request.resource.data.action.size() <= 2000
+        && request.resource.data.keys().hasOnly(['performedBy','performedByName','performedByAdminId','actionType','eventId','studentId','studentRecordId','action','createdAt'])
+        && (request.resource.data.actionType == 'eventImported'
+          ? getAfter(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.importAuditId == id
+            && getAfter(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.createdAt == request.time
+          : getAfter(/databases/$(database)/documents/events/$(request.resource.data.eventId)/attendance/$(request.resource.data.studentId)).data.importOperationId == id
+            && getAfter(/databases/$(database)/documents/events/$(request.resource.data.eventId)/attendance/$(request.resource.data.studentId)).data.updatedAt == request.time);
+    }
+
+    // Events and attendance.
+
+    // Event deletion runs on an authenticated administrator's phone.
+    // The lock prevents new attendance while per-record rollback transactions run.
+
+
+    match /events/{eventId} {
+      allow create: if request.resource.data.get('importAuditId', '') != '' && maintenanceAuditWritable() && validImportedEvent(eventId);
+      allow update: if request.resource.data.get('lastImportStudentId', '') != ''
+        && maintenanceAuditWritable() && validImportEventTotals(eventId);
+      allow get, list: if signedIn();
+      allow create: if maintenanceWritable() && (isAdmin()
+        && request.resource.data.eventId == eventId
+        && request.resource.data.eventCode.matches('^EVT-[0-9]{3,}$')
+        && getAfter(/databases/$(database)/documents/event_codes/$(request.resource.data.eventCode)).data.eventId == eventId
+        && getAfter(/databases/$(database)/documents/event_sequences/events).data.lastEventId == eventId
+        && getAfter(/databases/$(database)/documents/event_sequences/events).data.updatedAt == request.time
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.eventName is string
+        && request.resource.data.locationName is string
+        && request.resource.data.startTime is timestamp
+        && request.resource.data.date is timestamp
+        && request.resource.data.status == 'upcoming'
+        && request.resource.data.attendancePhase == 'waiting'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.latitude is number
+        && request.resource.data.latitude >= -90
+        && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number
+        && request.resource.data.longitude >= -180
+        && request.resource.data.longitude <= 180
+        && request.resource.data.radiusMeters is number
+        && request.resource.data.radiusMeters > 0
+        && request.resource.data.radiusMeters <= 5000
+        && request.resource.data.pointsPerSignature is int
+        && request.resource.data.pointsPerSignature > 0
+        && request.resource.data.keys().hasOnly([
+          'eventId', 'eventCode', 'eventName', 'description', 'date', 'startTime',
+          'locationType', 'locationName', 'latitude', 'longitude',
+          'radiusMeters', 'pointsPerSignature', 'status', 'attendancePhase',
+          'noSignOut', 'attendanceFinalized', 'signInCutoff', 'outStart',
+          'eventClosedAt', 'present', 'absent', 'inOnly', 'outOnly',
+          'excused', 'totalServicePoints', 'attendanceCount', 'createdBy',
+          'createdAt', 'updatedAt'
+        ]));
+      allow update: if maintenanceWritable() && ((
+          signedIn() && eventSummaryIsFinalized(resource.data)
+          && validEventAttendanceCounterUpdate(eventId)
+        ) || (isAdmin() && (
+          validStudentDeletionEventSummary()
+          || (resource.data.status != 'deleting' && (
+            request.resource.data.get('attendanceSummaryRebuiltAt', null) == request.time
+              ? validClosedEventSummaryWrite()
+              : validEventPhaseTransition() || validEventDetailsEdit()
+                || validEventAttendanceCounterUpdate(eventId)
+          ))
+        )));
+      // Administrators are trusted to finish the subcollection scan first.
+      // Firestore rules cannot count or recursively delete a collection.
+      allow delete: if maintenanceWritable() && (false); // Server-managed move to Trash only.
+
+      match /attendance/{attendanceId} {
+        allow create, update: if request.resource.data.get('importOperationId', null) is string
+          && maintenanceAuditWritable() && validDirectAttendanceImport(eventId, attendanceId);
+        allow get: if isAdmin() || ownsAttendanceKey(attendanceId);
+        allow list: if isAdmin();
+
+        allow create, update: if maintenanceWritable()
+          && request.resource.data.get('importOperationId', null) == (exists(/databases/$(database)/documents/events/$(eventId)/attendance/$(attendanceId)) ? resource.data.get('importOperationId', null) : null)
+          && (exists(
+            /databases/$(database)/documents/events/$(eventId))
+          && get(/databases/$(database)/documents/events/$(eventId)).data.status != 'deleting'
+          && ((request.resource.data.get('attendanceSource', '') == 'offlineValidated'
+              ? studentMaySyncOfflineAttendance(eventId, attendanceId)
+              : studentMayWriteAttendance(eventId, attendanceId))
+            || (isAdmin() && attendanceStudentExistsForAdmin(request.resource.data)
+              && (get(/databases/$(database)/documents/events/$(eventId)).data.get('attendancePhase', '') != 'finalizing'
+                || request.resource.data.get('pointsFinalized', false) == true))));
+        allow delete: if maintenanceWritable() && (false); // Archive and reverse totals on the server.
+      }
+
+      // Compatibility with older nested excuse documents.
+      match /excuses/{studentId} {
+        allow get: if isAdmin() || ownsExcuse(resource.data);
+        allow list: if isAdmin()
+          || (
+            isStudent()
+            && resource.data.uid == request.auth.uid
+          );
+        allow create, update: if maintenanceWritable() && (false);
+        allow delete: if maintenanceWritable() && (false); // Event-local data is archived on the server.
+      }
+    }
+
+    // Collection-group attendance queries.
+
+    match /{path=**}/attendance/{attendanceId} {
+      allow get, list: if isAdmin() || ownsAttendance(resource.data);
+      allow create, update, delete: if maintenanceWritable() && (false);
+    }
+
+    // Legacy collection-group excuse queries.
+
+    match /{path=**}/excuses/{excuseId} {
+      allow get, list: if isAdmin() || ownsExcuse(resource.data);
+      allow create, update: if maintenanceWritable() && (false);
+      allow delete: if maintenanceWritable() && (mayCleanStudentData(resource.data));
+    }
+
+    // Short-lived acknowledged uploads; separate from completed attendance.
+    function validSubmissionMarker(key) {
+      let data = request.resource.data;
+      let eventPath = /databases/$(database)/documents/events/$(data.eventId);
+      let event = get(eventPath).data;
+      return noBlockingExcuse(data.eventId) && isAttendanceStudent() && data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/students/$(studentRecordId(request.auth.uid))).data.studentId == data.studentId
+        && key == data.eventId + '__' + data.studentId + '__' + data.action
+        && data.action in ['signIn', 'signOut']
+        && data.requestId is string && data.requestId.size() >= 16 && data.requestId.size() <= 250
+        && data.createdAt == request.time && data.state == 'pending'
+        && event.status == 'ongoing' && event.get('attendancePhase', '') != 'finalizing'
+        && (data.get('onlineAttempt', false) == false
+          || data.get('onlineAttempt', false) == true
+            && event.attendancePhase == (data.action == 'signIn' ? 'signInOpen' : 'signOutOpen'))
+        && offlineAttendanceWindowIsValid(event, data.action, data.capturedAt)
+        && data.keys().hasOnly(['uid', 'studentId', 'eventId', 'action', 'requestId', 'capturedAt', 'state', 'createdAt', 'onlineAttempt']);
+    }
+
+    function completedSubmission() {
+      let marker = resource.data;
+      let attendance = getAfter(/databases/$(database)/documents/events/$(marker.eventId)/attendance/$(marker.studentId)).data;
+      let offline = attendance.get('attendanceSource', '') == 'offlineValidated';
+      return attendance.uid == marker.uid && attendance.studentId == marker.studentId
+        && attendance.updatedAt == request.time
+        && (offline ? attendance.offlineRequestId == marker.requestId
+          && attendance.offlineAttendanceAction == marker.action
+          : (marker.action == 'signIn' ? attendance.signInRequestId == marker.requestId
+            : attendance.signOutRequestId == marker.requestId));
+    }
+
+    match /attendanceClosures/{eventId} {
+      allow read: if isAdmin();
+      allow create, update: if maintenanceWritable() && isAdmin()
+        && request.resource.data.eventId == eventId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 16
+        && request.resource.data.state in ['running', 'paused', 'complete']
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.cursor is int && request.resource.data.cursor >= 0
+        && (request.resource.data.roster == null || (request.resource.data.roster is list
+          && request.resource.data.cursor <= request.resource.data.roster.size()))
+        && request.resource.data.keys().hasOnly(['eventId', 'ownerUid', 'token', 'state', 'updatedAt', 'cursor', 'roster'])
+        && (!exists(/databases/$(database)/documents/attendanceClosures/$(eventId))
+          || resource.data.ownerUid == request.auth.uid
+          || resource.data.state != 'running'
+          || resource.data.updatedAt + duration.value(180, 's') <= request.time);
+      allow delete: if maintenanceWritable() && (false);
+    }
+
+    match /attendanceSubmissions/{key} {
+      allow get: if signedIn() && (!exists(/databases/$(database)/documents/attendanceSubmissions/$(key))
+        || resource.data.uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if maintenanceWritable() && (validSubmissionMarker(key));
+      allow update: if maintenanceWritable() && (signedIn() && resource.data.uid == request.auth.uid && (
+        resource.data.state == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+          && (request.resource.data.state == 'cancelled'
+            || request.resource.data.state == 'completed' && completedSubmission())
+        || (resource.data.state != 'pending' || resource.data.createdAt + duration.value(120, 's') <= request.time)
+          && validSubmissionMarker(key)
+      ));
+      allow delete: if maintenanceWritable() && (false);
+    }
+
+    // Offline attendance requests.
+
+    match /offlineAttendanceRequests/{requestId} {
+
+      // FIX: The submission transaction reads this document before
+      // creating it. Permit a missing-document check.
+      // Existing documents remain restricted to their owner or admin.
+      allow get: if signedIn()
+        && (
+          !exists(
+            /databases/$(database)/documents/offlineAttendanceRequests/$(requestId)
+          )
+          || isAdmin()
+          || resource.data.uid == request.auth.uid
+        );
+
+      // Student queries must filter by the signed-in UID.
+      allow list: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.uid == request.auth.uid
+        );
+
+      // Client finalization writes a completed receipt in the same atomic
+      // operation as attendance and its matching student/event summaries.
+      allow create: if maintenanceWritable() && (validOfflineAttendanceReceipt(requestId));
+      allow update: if maintenanceWritable() && (false);
+      allow delete: if maintenanceWritable() && (isAttendanceStudent() && resource.data.uid == request.auth.uid && resource.data.status in ['completed', 'failed', 'pending']);
+    }
+
+    // Excuse letters do not require an active flag, role or verified email.
+    // A live registered profile and UID/Student ID mapping still prove ownership.
+    function isExcuseStudent() {
+      let profile = get(/databases/$(database)/documents/students/$(optionalStudentRecordId(request.auth.uid))).data;
+      return signedIn()
+        && profile.uid == request.auth.uid
+        && profile.get('accountStatus', '') != 'deleting'
+        && profile.studentId is string && profile.studentId.size() > 0
+        && get(/databases/$(database)/documents/student_ids/$(profile.studentId)).data.uid == request.auth.uid;
+    }
+    function ownsExcuseStudentId(studentId) {
+      return isExcuseStudent()
+        && studentId == get(/databases/$(database)/documents/students/$(optionalStudentRecordId(request.auth.uid))).data.studentId;
+    }
+
+    function validExcuseFile(data) {
+      return data.originalFileName is string
+        && data.originalFileName.size() > 0 && data.originalFileName.size() <= 255
+        && data.originalFileName.matches('.*[.][pP][dD][fF]')
+        && data.fileSizeBytes is int && data.fileSizeBytes > 0
+        && data.fileSizeBytes <= 5 * 1024 * 1024
+        && data.contentType == 'application/pdf'
+        && data.storagePath is string
+        && data.storagePath.matches('excuse_letters/' + data.eventId + '/' + data.uid + '/[a-zA-Z0-9_-]+[.]pdf')
+        && data.downloadUrl is string;
+    }
+
+    function validStudentExcuseFileEdit() {
+      return isExcuseStudent() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'storagePath', 'downloadUrl', 'originalFileName', 'fileSizeBytes',
+          'contentType', 'updatedAt'
+        ])
+        && request.resource.data.storagePath != resource.data.storagePath
+        && request.resource.data.updatedAt == request.time
+        && validExcuseFile(request.resource.data);
+    }
+
+    function validAdminExcuseReview(letterId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let path = /databases/$(database)/documents/events/$(before.eventId)/attendance/$(before.studentId);
+      let audit = /databases/$(database)/documents/audit_logs/$(after.lastReviewOperationId);
+      return isAdmin()
+        && (before.status == 'pending' && after.status in ['accepted', 'rejected']
+          || before.status == 'rejected' && after.status == 'accepted')
+        && after.diff(before).affectedKeys().hasOnly([
+          'status', 'reviewedAt', 'reviewedBy', 'updatedAt', 'lastReviewOperationId', 'reviewNote'
+        ])
+        && (after.status == 'accepted' ? after.get('reviewNote', null) == null : after.get('reviewNote', '') is string && after.reviewNote.size() > 0 && after.reviewNote.size() <= 500)
+        && after.reviewedBy == request.auth.uid && after.reviewedAt == request.time
+        && after.updatedAt == request.time
+        && !exists(audit) && getAfter(audit).data.excuseLetterId == letterId
+        && getAfter(audit).data.performedBy == request.auth.uid
+        && (after.status == 'rejected' || (
+          getAfter(path).data.uid == before.uid
+          && getAfter(path).data.attendanceStatus == 'excused'
+          && getAfter(path).data.appliedStatus == 'excused'
+          && getAfter(path).data.servicePoints == offlinePointsForStatus(get(/databases/$(database)/documents/events/$(before.eventId)).data, 'excused')
+          && getAfter(path).data.appliedServicePoints == getAfter(path).data.servicePoints
+          && getAfter(path).data.excuseLetterId == letterId
+        ));
+    }
+
+    function validExcuseAudit(logId) {
+      let data = request.resource.data;
+      let path = /databases/$(database)/documents/excuseLetters/$(data.excuseLetterId);
+      return data.createdAt == request.time && (
+        isAdmin() && data.actionType == 'excuseLetterReviewed'
+          && data.performedBy == request.auth.uid
+          && getAfter(path).data.lastReviewOperationId == logId
+          && getAfter(path).data.reviewedBy == request.auth.uid
+          && getAfter(path).data.status == data.decision
+          && getAfter(path).data.uid == data.studentUid
+          && getAfter(path).data.studentId == data.studentId
+          && getAfter(path).data.eventId == data.eventId
+          && data.keys().hasOnly(['action', 'actionType', 'excuseLetterId',
+            'eventId', 'studentUid', 'studentId', 'decision', 'performedBy', 'createdAt',
+            'performedByName', 'performedByAdminId'])
+        || isExcuseStudent() && data.action == 'student_delete_excuse_letter'
+          && data.actorUid == request.auth.uid
+          && exists(path) && get(path).data.uid == request.auth.uid
+          && get(path).data.status == 'pending' && !existsAfter(path)
+          && get(path).data.studentId == data.studentId
+          && get(path).data.eventId == data.eventId
+          && data.keys().hasOnly(['action', 'actorUid', 'excuseLetterId',
+            'eventId', 'studentId', 'createdAt'])
+      );
+    }
+
+    // Excuse letters.
+
+    function validStudentExcuseSubmission(letterId) {
+return isExcuseStudent()
+        && get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.status != 'deleting'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.excuseLetterId == letterId
+        && request.resource.data.eventId is string
+        && request.resource.data.studentId is string
+        && ownsExcuseStudentId(request.resource.data.studentId)
+        && letterId == request.resource.data.eventId + '_' + request.auth.uid
+        && exists(
+          /databases/$(database)/documents/events/$(request.resource.data.eventId)
+        )
+        && maySubmitExcuse(
+          request.resource.data.eventId,
+          request.resource.data.studentId
+        )
+        && request.resource.data.get('eventCode', '') == get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.get('eventCode', '')
+        && request.resource.data.eventName == get(
+          /databases/$(database)/documents/events/$(request.resource.data.eventId)
+        ).data.eventName
+        && request.resource.data.studentName is string
+        && request.resource.data.originalFileName is string
+        && request.resource.data.fileSizeBytes is int
+        && request.resource.data.fileSizeBytes > 0
+        && request.resource.data.fileSizeBytes <= 5 * 1024 * 1024
+        && validExcuseFile(request.resource.data)
+        && request.resource.data.contentType == 'application/pdf'
+        && request.resource.data.storagePath is string
+        && request.resource.data.downloadUrl is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.reviewedAt == null
+        && request.resource.data.reviewedBy == null
+        && request.resource.data.reviewNote == null
+        && request.resource.data.keys().hasOnly([
+          'excuseLetterId',
+          'eventId',
+          'eventName', 'eventCode',
+          'uid',
+          'studentId',
+          'studentName',
+          'originalFileName',
+          'fileSizeBytes',
+          'contentType',
+          'storagePath',
+          'downloadUrl',
+          'status',
+          'submittedAt',
+          'updatedAt',
+          'reviewedAt',
+          'reviewedBy',
+          'reviewNote', 'reviewHistory'
+        ]);
+    }
+    function validStudentExcuseResubmission(letterId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return before.uid == request.auth.uid && before.status == 'rejected'
+        && after.uid == before.uid && after.studentId == before.studentId
+        && after.eventId == before.eventId
+        && after.reviewHistory == before.get('reviewHistory', []).concat([
+          {'reason': before.get('reviewNote', null), 'reviewedAt': before.get('reviewedAt', null)}
+        ])
+        && validStudentExcuseSubmission(letterId);
+    }
+
+    match /excuseLetters/{letterId} {
+      allow get: if signedIn()
+        && (
+          !exists(
+            /databases/$(database)/documents/excuseLetters/$(letterId)
+          )
+          || isAdmin()
+          || resource.data.uid == request.auth.uid
+        );
+
+      // Student queries must filter by the signed-in UID.
+      allow list: if isAdmin()
+        || (
+          isExcuseStudent()
+          && resource.data.uid == request.auth.uid
+        );
+
+      allow create: if maintenanceWritable() && (validStudentExcuseSubmission(letterId)
+        && request.resource.data.get('reviewHistory', []).size() == 0);
+
+      allow update: if maintenanceWritable() && (!deletingStudent(resource.data.uid)
+        && (validStudentExcuseResubmission(letterId) || validStudentExcuseFileEdit() || validAdminExcuseReview(letterId)));
+      allow delete: if maintenanceWritable() && (mayCleanStudentData(resource.data) || (isExcuseStudent() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'pending'));
+    }
+
+    // Audit logs.
+
+    match /audit_logs/{logId} {
+      // Direct eligible-student operations. Import chunks reuse one receipt.
+      allow create: if maintenanceAuditWritable() && (isAdmin()
+        && request.resource.data.actionType in ['eligibleStudentsAdded', 'eligibleStudentChanged']
+        && request.resource.data.performedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.action is string
+        && request.resource.data.keys().hasOnly([
+          'action', 'actionType', 'count', 'performedBy', 'performedByName',
+          'performedByAdminId', 'createdAt', 'updatedAt'
+        ])
+        && (request.resource.data.actionType != 'eligibleStudentsAdded'
+          || request.resource.data.count is int && request.resource.data.count > 0));
+      allow update: if maintenanceAuditWritable() && (isAdmin()
+        && resource.data.actionType == 'eligibleStudentsAdded'
+        && resource.data.performedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'action', 'count', 'updatedAt'
+        ])
+        && request.resource.data.count is int
+        && request.resource.data.count > resource.data.count
+        && request.resource.data.updatedAt == request.time);
+      allow create: if maintenanceAuditWritable() && (isSuperAdmin()
+        && request.resource.data.performedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.targetUid is string
+        && (
+          (request.resource.data.actionType == 'administratorUpdated'
+            && request.resource.data.before is map && request.resource.data.after is map
+            && request.resource.data.targetAdminId == getAfter(/databases/$(database)/documents/admins/$(request.resource.data.targetUid)).data.adminId)
+          || (request.resource.data.actionType == 'administratorDeleted'
+            && request.resource.data.targetAdminId == getAfter(/databases/$(database)/documents/admins/$(request.resource.data.targetUid)).data.adminId
+            && getAfter(/databases/$(database)/documents/admins/$(request.resource.data.targetUid)).data.deletionAuditId == logId)
+        ));
+      allow update: if maintenanceAuditWritable() && (isSuperAdmin()
+        && resource.data.actionType == 'administratorDeleted'
+        && request.resource.data.actionType == resource.data.actionType
+        && request.resource.data.targetUid == resource.data.targetUid
+        && request.resource.data.targetAdminId == resource.data.targetAdminId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'action', 'performedBy', 'status', 'updatedAt', 'dataCleaned', 'authDeleted', 'completedAt'
+        ]));
+
+      allow create: if maintenanceAuditWritable() && (validExcuseAudit(logId));
+      allow create: if maintenanceAuditWritable() && (isAdmin()
+        && request.resource.data.actionType == 'studentDeleted'
+        && request.resource.data.targetUid is string
+        && getAfter(/databases/$(database)/documents/students/$(request.resource.data.targetUid)).data.deletionAuditId == logId
+        && request.resource.data.performedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time);
+      allow update: if maintenanceAuditWritable() && (isAdmin()
+        && resource.data.actionType == 'studentDeleted'
+        && request.resource.data.actionType == resource.data.actionType
+        && request.resource.data.targetUid == resource.data.targetUid
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'action', 'performedBy', 'status', 'updatedAt', 'dataCleaned',
+          'authDeleted', 'completedAt', 'failedStage', 'lastError'
+        ]));
+      allow get, list: if isAdmin();
+      allow create: if maintenanceAuditWritable() && (isAdmin()
+        && (
+          (
+            request.resource.data.get('actionType', '') == 'studentEdited'
+            && request.resource.data.performedBy == request.auth.uid
+            && request.resource.data.targetUid is string
+            && request.resource.data.studentId is string
+            && request.resource.data.action is string
+            && request.resource.data.get('before', {}) is map
+            && request.resource.data.get('after', {}) is map
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.keys().hasOnly([
+              'action', 'actionType', 'targetUid', 'studentId',
+              'performedBy', 'before', 'after', 'createdAt',
+              'performedByName', 'performedByAdminId'
+            ])
+          )
+          || (
+            request.resource.data.performedBy == request.auth.uid
+            && request.resource.data.eventId is string
+            && request.resource.data.action is string
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.keys().hasOnly([
+          'action', 'actionType', 'status', 'eventId', 'eventName',
+          'attendanceDocumentId', 'studentId', 'studentUid', 'studentName',
+          'oldStatus', 'newStatus', 'oldServicePoints', 'newServicePoints',
+          'performedBy', 'createdAt', 'completedAt',
+          'performedByName', 'performedByAdminId'
+            ])
+          )
+          || (
+            request.resource.data.actionType == 'eventEdited'
+            && request.resource.data.performedBy == request.auth.uid
+            && request.resource.data.eventId is string
+            && request.resource.data.eventName is string
+            && request.resource.data.action is string
+            && request.resource.data.changes is map
+            && request.resource.data.status == 'completed'
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.keys().hasOnly([
+              'action', 'actionType', 'eventId', 'eventName', 'changes',
+              'performedBy', 'status', 'createdAt',
+              'performedByName', 'performedByAdminId'
+            ])
+          )
+        ));
+
+      allow update, delete: if maintenanceWritable() && (false);
+    }
+
+    match /attendanceCounterShards/{shardId} {
+      allow get, list: if isAdmin();
+      allow delete: if maintenanceWritable() && (false);
+      allow create, update: if maintenanceWritable() && (false);
+    }
+
+    match /notifications/{notificationId} {
+      allow get, list: if isAdmin();
+      allow delete: if maintenanceWritable() && (mayCleanStudentData(resource.data));
+    }
+
+    // Child collections used by previous account/device layouts.
+    match /users/{uid}/{child}/{document=**} {
+      allow read: if isAdmin() && deletingStudent(uid);
+      allow delete: if maintenanceWritable() && (false);
+    }
+    match /students/{uid}/{child}/{document=**} {
+      allow read: if isAdmin() && deletingStudent(uid);
+      allow delete: if maintenanceWritable() && (false);
+    }
+    match /student_private/{uid}/{child}/{document=**} {
+      allow read: if isAdmin() && deletingStudent(uid);
+      allow delete: if maintenanceWritable() && (false);
+    }
+
+    match /users/{uid}/{child}/{document=**} {
+      allow read: if isSuperAdmin() && adminIsDeleting(uid);
+      allow delete: if maintenanceWritable() && (isSuperAdmin() && adminIsDeleting(uid));
+    }
+    match /admins/{uid}/{child}/{document=**} {
+      allow read: if isSuperAdmin() && adminIsDeleting(uid);
+      allow delete: if maintenanceWritable() && (isSuperAdmin() && adminIsDeleting(uid));
+    }
+
+    // Trash archives are never client-writable and have no expiry/TTL policy.
+    // Only a super admin may inspect private archives for the maintenance page.
+    match /trashed_students/{id} { allow read: if isSuperAdmin(); allow write: if maintenanceWritable() && (false); }
+    match /trashed_admins/{id} { allow read: if isSuperAdmin(); allow write: if false; }
+    // Minimal public status. Private controls and jobs remain restricted.
+    match /atlas_maintenance_status/state {
+      allow get: if signedIn();
+      allow list, create, update, delete: if false;
+    }
+    match /atlas_maintenance_control/{id} { allow read: if isSuperAdmin(); allow write: if false; }
+    match /admins/{uid}/maintenanceJobs/{jobId} { allow read: if isSuperAdmin(); allow write: if false; }
+    match /admins/{uid}/rosterJobs/{jobId} { allow read: if isSuperAdmin(); allow write: if false; }
+    match /trashed_events/{id} { allow read: if isSuperAdmin(); allow write: if maintenanceWritable() && (false); }
+    match /trashed_attendance/{id} { allow read: if isSuperAdmin(); allow write: if maintenanceWritable() && (false); }
+    match /trashed_documents/{id} { allow read: if isSuperAdmin(); allow write: if maintenanceWritable() && (false); }
+    match /atlas_trash_control/{id} { allow read: if false;
+      allow write: if maintenanceWritable() && (false); }
+
+    // Exclusive AI page session. Processing deadlines are server-managed.
+    match /ai_analytics_control/session {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if maintenanceWritable() && isAdmin()
+        && validAiSession() && request.resource.data.requestUntil == null
+        && request.resource.data.requestToken == null;
+      allow update: if maintenanceWritable() && isAdmin() && validAiSession()
+        && (
+          resource.data.ownerUid == request.auth.uid
+          && resource.data.token == request.resource.data.token
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'heartbeatAt'])
+          || (resource.data.state == 'released'
+              || resource.data.heartbeatAt + duration.value(90, 's') <= request.time)
+            && (resource.data.requestUntil == null || resource.data.requestUntil <= request.time)
+            && request.resource.data.state == 'active'
+            && request.resource.data.requestUntil == null
+            && request.resource.data.requestToken == null
+        );
+      allow delete: if maintenanceWritable() && (false);
+    }
+    function validAiSession() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['ownerUid', 'token', 'state', 'heartbeatAt', 'requestToken', 'requestUntil'])
+        && data.ownerUid == request.auth.uid
+        && data.token is string && data.token.size() >= 24 && data.token.size() <= 128
+        && data.state in ['active', 'released']
+        && data.heartbeatAt == request.time;
+    }
+
+    // AI chat history.
+
+    match /ai_analytics_chats/{uid} {
+      allow read: if false;
+      allow write: if maintenanceWritable() && (false);
+
+      match /messages/{messageId} {
+        allow get, list: if isAdmin()
+          && request.auth.uid == uid;
+        allow create, update, delete: if maintenanceWritable() && (false);
+      }
+    }
+
+    // Analytics.
+
+    match /analytics/{documentId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if maintenanceWritable() && (false);
+    }
+
+    // Configuration.
+
+    match /app_config/{documentId} {
+      allow get, list: if signedIn();
+      allow create, update, delete: if maintenanceWritable() && (isSuperAdmin());
+    }
+
+    // Mail is managed by trusted backend services.
+
+    match /mail/{mailId} {
+      allow read: if false;
+      allow write: if maintenanceWritable() && (false);
+    }
+
+    // Deny everything not explicitly allowed.
+
+    match /{document=**} {
+      allow read: if false;
+      allow write: if maintenanceWritable() && (false);
+    }
+
+    // Reads needed for the client-side cleanup queries, only during this lease.
+    match /{document=**} { allow read: if rosterMode(); }
+    match /atlas_trash_control/operation {
+      allow get: if rosterSuper();
+      allow create, update: if rosterSuper()
+        && request.resource.data.keys().hasOnly(['nonce','actorUid','leaseUntil'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.nonce is string
+        && request.resource.data.leaseUntil > request.time
+        && request.resource.data.leaseUntil <= request.time + duration.value(11, 'm')
+        && (!exists(/databases/$(database)/documents/atlas_trash_control/operation)
+          || resource.data.leaseUntil <= request.time
+          || (resource.data.actorUid == request.auth.uid && resource.data.nonce == request.resource.data.nonce));
+      allow delete: if rosterSuper() && resource.data.actorUid == request.auth.uid;
+    }
+    match /atlas_maintenance_control/state {
+      allow create, update: if rosterSuper()
+        && (!exists(/databases/$(database)/documents/atlas_maintenance_control/state)
+          || resource.data.get('active', false) != true || resource.data.get('mode', '') == 'directAuthOnly')
+        && ((request.resource.data.active == true && request.resource.data.mode == 'directAuthOnly'
+          && request.resource.data.operation == 'rosterUpdate' && request.resource.data.scope == 'students'
+          && rosterAfter()) || (request.resource.data.active == false
+          && resource.data.mode == 'directAuthOnly'
+          && get(/databases/$(database)/documents/atlas_trash_control/operation).data.actorUid == request.auth.uid));
+    }
+    match /atlas_maintenance_status/state {
+      allow create, update: if rosterSuper()
+        && request.resource.data.keys().hasOnly(['active','scope','updatedAt'])
+        && request.resource.data.active == getAfter(/databases/$(database)/documents/atlas_maintenance_control/state).data.active;
+    }
+    match /admins/{owner}/rosterJobs/{job} {
+      allow create: if rosterSuper() && owner == request.auth.uid && maintenanceAuditWritable()
+        && request.resource.data.mode == 'directAuthOnly' && request.resource.data.status == 'preview'
+        && request.resource.data.updates is list && request.resource.data.removals is list
+        && request.resource.data.updates.size() > 0 && request.resource.data.updates.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow update: if rosterAfter() && resource.data.mode == 'directAuthOnly'
+        && getAfter(/databases/$(database)/documents/atlas_maintenance_control/state).data.jobPath == 'admins/' + owner + '/rosterJobs/' + job
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status','validated','updatedAt','updateCursor','deleteCursor','updatedCount','deletedCount','completedAt','rosterHash','updates','removals']);
+      // Completion releases the public maintenance flag in the same transaction.
+      allow update: if rosterMode() && resource.data.mode == 'directAuthOnly'
+        && get(/databases/$(database)/documents/atlas_maintenance_control/state).data.jobPath == 'admins/' + owner + '/rosterJobs/' + job
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status','validated','updatedAt','updateCursor','deleteCursor','updatedCount','deletedCount','completedAt','rosterHash','updates','removals']);
+    }
+    match /atlas_roster_targets/{key} {
+      allow read: if rosterSuper();
+      allow delete: if rosterMode() && resource.data.jobPath == get(/databases/$(database)/documents/atlas_maintenance_control/state).data.jobPath;
+      allow create, update: if rosterMode()
+        && request.resource.data.keys().hasOnly(['recordId','studentId','uid','jobPath','dataDeleted'])
+        && request.resource.data.jobPath == get(/databases/$(database)/documents/atlas_maintenance_control/state).data.jobPath
+        && key in [request.resource.data.recordId,request.resource.data.studentId,request.resource.data.uid];
+    }
+    match /students/{id} {
+      allow update: if rosterMode() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'yearLevel','section','updatedAt','accountStatus','isActive'])
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.get('uid', null) == resource.data.get('uid', null);
+      allow delete: if rosterMode() && rosterTarget(id);
+    }
+    match /eligible_students/{sid} {
+      allow update: if rosterMode() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yearLevel','section','updatedAt']);
+      allow delete: if rosterMode() && rosterTarget(sid);
+    }
+    match /student_ids/{sid} { allow delete: if rosterMode() && rosterTarget(sid); }
+    match /users/{uid} {
+      allow update: if rosterMode() && resource.data.role == 'student' && rosterTarget(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActive','updatedAt'])
+        && request.resource.data.isActive == false;
+      allow delete: if rosterMode() && resource.data.role == 'student' && rosterTarget(uid);
+    }
+    match /{c}/{id} {
+      allow delete: if rosterMode() && (
+        (c in ['student_private','registration_faces','face_change_requests'] && rosterTarget(id))
+        || (c in ['attendanceClosures','excuseLetters','offlineAttendanceRequests','attendanceSubmissions',
+          'notifications','excuses','attendanceCounterShards','trashed_attendance','trashed_documents'] && rosterOwned(resource.data)));
+    }
+    match /{c}/{id}/{child}/{rest=**} {
+      allow delete: if rosterMode() && c in ['students','users','student_private','registration_faces','face_change_requests'] && rosterTarget(id);
+    }
+    match /{parent=**}/attendance/{record} { allow delete: if rosterMode() && (rosterTarget(record) || rosterOwned(resource.data)); }
+    match /{parent=**}/excuses/{record} { allow delete: if rosterMode() && rosterOwned(resource.data); }
+    match /events/{eventId} {
+      allow update: if rosterMode() && resource.data.status == 'closed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'absent','present','inOnly','outOnly','excused','attendanceCount','totalServicePoints','updatedAt']);
+    }
+    match /audit_logs/{id} {
+      allow create: if rosterMode() && request.resource.data.actionType == 'studentRosterUpdated'
+        && request.resource.data.performedBy == request.auth.uid && request.resource.data.createdAt == request.time;
+    }
+  }
+}

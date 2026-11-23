@@ -1,0 +1,82 @@
+name: atlas
+description: "ATLAS - Attendance Tracking, Logging, & Analytics System."
+publish_to: "none"
+
+version: 2.0.0+7
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  firebase_core: ^4.14.0
+  cloud_firestore: ^6.9.0
+  firebase_auth: ^6.6.1
+  crypto: ^3.0.7
+  flutter_riverpod: ^3.4.2
+  google_fonts: ^8.2.1
+  camera: ^0.12.0+2
+  google_mlkit_face_detection: ^0.15.1
+  tflite_flutter: ^0.12.1
+  image: ^4.9.2
+  flutter_secure_storage: 10.2.0
+  file_picker: 13.1.0
+  csv: ^8.0.0
+  excel_community: 2.4.2
+  cloud_functions: ^6.4.0
+  geolocator: ^14.0.3
+  device_info_plus: ^13.2.0
+  firebase_storage: ^13.6.0
+  open_filex: ^4.7.0
+  path_provider: ^2.1.6
+  fl_chart: ^1.2.0
+  permission_handler: 12.0.1
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  url_launcher: ^6.3.3
+  passive_liveness: 0.1.1
+  permission_handler_android: 13.0.1
+  heroicons: ^0.11.0
+  app_links: ^7.2.2
+  
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.6
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/app_icon/atlas_app_icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/app_icon/atlas_app_icon.png"
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: "assets/splash/atlas_splash_icon.png"
+  android: true
+  ios: false
+  web: false
+  fullscreen: false
+
+  android_12:
+    color: "#FFFFFF"
+    image: "assets/splash/atlas_splash_icon.png"
+    icon_background_color: "#FFFFFF"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/app_icon/
+    - assets/splash/
+    - assets/icons/
+    - assets/models/mobilefacenet.tflite
+    - assets/models/facenet.tflite

@@ -1,0 +1,81 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Trusted super-admin client cleanup. Ordinary uploads stay unchanged.
+    function rosterCleaner() {
+      let c = firestore.get(/databases/(default)/documents/atlas_maintenance_control/state).data;
+      let u = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      return request.auth != null && c.active == true && c.mode == 'directAuthOnly'
+        && c.leaseUntil > request.time && u.isActive == true
+        && c.operation == 'rosterUpdate' && c.startedBy == request.auth.uid
+        && u.role == 'superAdmin';
+    }
+    match /{path=**} {
+      allow read, list, delete: if rosterCleaner();
+    }
+    function maintenanceWritable() {
+      return !firestore.exists(/databases/(default)/documents/atlas_maintenance_control/state)
+        || firestore.get(/databases/(default)/documents/atlas_maintenance_control/state).data.active != true
+        || firestore.get(/databases/(default)/documents/atlas_maintenance_control/state).data.scope == 'logs';
+    }
+    function signedIn() { return request.auth != null; }
+    function userExists() {
+      return signedIn() && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+    function user() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+    function admin() { return userExists() && user().isActive == true && user().role in ['admin', 'superAdmin']; }
+    function letterExists(id) {
+      return firestore.exists(/databases/(default)/documents/excuseLetters/$(id));
+    }
+    function letter(id) {
+      return firestore.get(/databases/(default)/documents/excuseLetters/$(id)).data;
+    }
+    // Server trash purges bypass these client rules.
+    match /excuse_letters/{uid}/{rest=**} {
+      allow list: if false;
+      allow delete: if maintenanceWritable() && (false); // The server performs explicit trash purges.
+    }
+    match /excuse_letters/{eventId}/{uid}/{rest=**} {
+      allow list: if false;
+      allow delete: if maintenanceWritable() && (false); // The server performs explicit trash purges.
+    }
+    match /student_uploads/{uid}/{rest=**} {
+      allow list: if false;
+      allow delete: if maintenanceWritable() && (false); // The server performs explicit trash purges.
+    }
+    match /students/{uid}/{rest=**} {
+      allow list: if false;
+      allow delete: if maintenanceWritable() && (false); // The server performs explicit trash purges.
+    }
+    // At most two Firestore documents per upload/delete: maintenance and letter.
+    // Registered student identity is checked again when Firestore saves the request.
+    // Uploads stay immutable and restricted to the authenticated owner's UID path.
+    match /excuse_letters/{first}/{second}/{fileName} {
+      allow create: if maintenanceWritable() && (signedIn() && second == request.auth.uid
+        && request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf'
+        && fileName.matches('[a-zA-Z0-9_-]+[.]pdf')
+        && request.resource.metadata.uid == request.auth.uid
+        && request.resource.metadata.eventId == first
+        && request.resource.metadata.excuseLetterId == first + '_' + second
+        && (!letterExists(first + '_' + second)
+          || letter(first + '_' + second).uid == request.auth.uid
+            && letter(first + '_' + second).status in ['pending', 'rejected']));
+      allow read: if signedIn() && ((signedIn() && resource.metadata.uid == request.auth.uid) || admin());
+      // Only unused files can be cleaned up. Uploads are immutable; replacements
+      // always use a new path. Supports the old function's uid/letterId layout.
+      allow delete: if maintenanceWritable() && (signedIn() && resource.metadata.uid == request.auth.uid
+        && (first == request.auth.uid || second == request.auth.uid)
+        && unused(second == request.auth.uid ? first + '_' + second : second,
+          'excuse_letters/' + first + '/' + second + '/' + fileName));
+      allow update: if maintenanceWritable() && (false);
+    }
+    function unused(id, path) {
+      return !letterExists(id) || letter(id).storagePath != path;
+    }
+    match /{allPaths=**} { allow read: if false;
+      allow write: if maintenanceWritable() && (false); }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "test": "Actual Dart crop/prewhitening -> actual bundled TFLite model -> normalized 128-D output",
+  "status": "passed",
+  "input": [
+    1,
+    160,
+    160,
+    3
+  ],
+  "output": [
+    1,
+    128
+  ],
+  "rawOutputNorm": 7.6207146644592285,
+  "normalizedOutputNorm": 1.0,
+  "repeatMaxDifference": 0.0,
+  "runtime": "LiteRT CPU, 2 threads",
+  "inferenceMilliseconds": 31.19,
+  "modelSha256": "6c0c04cc395609ad1b12932592cb506879bb78ff1a8fc7efe2e64c51216507ea",
+  "limitations": "Synthetic fixture only. No real face accuracy, liveness or physical Android camera test."
+}

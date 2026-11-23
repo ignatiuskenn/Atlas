@@ -1,0 +1,26 @@
+{
+  "hosting": {
+    "site": "atlas-9b49e-downloads",
+    "public": "apk-downloads",
+    "ignore": [
+      "firebase.apk-hosting.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.apk",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/vnd.android.package-archive"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "site": "atlas-9b49e-registration",
+    "public": "public",
+    "ignore": ["firebase.registration-hosting.json", "**/.*", "**/node_modules/**"],
+    "headers": [
+      {
+        "source": "/atlas-registration-return.html",
+        "headers": [
+          {"key": "Cache-Control", "value": "no-store"},
+          {"key": "Referrer-Policy", "value": "no-referrer"},
+          {"key": "X-Content-Type-Options", "value": "nosniff"}
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "739035471469",
+    "project_id": "atlas-9b49e",
+    "storage_bucket": "atlas-9b49e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739035471469:android:99793f2cc792ae1b786964",
+        "android_client_info": {
+          "package_name": "com.inc.atlas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDq-Dpd2CpnM0xLNHB1wQuTggDETolrazg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

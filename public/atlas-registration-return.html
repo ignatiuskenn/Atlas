@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+  <meta name="referrer" content="no-referrer">
+  <title>Return to ATLAS</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f5f8fc;
+      color: #060e4d;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 24px;
+      border-radius: 24px;
+      background: white;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(6, 14, 77, 0.08);
+    }
+
+    .brand {
+      margin-bottom: 24px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0 0 24px;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .button {
+      display: block;
+      padding: 16px;
+      border-radius: 14px;
+      background: #060e4d;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .button:focus-visible {
+      outline: 3px solid #90cef8;
+      outline-offset: 4px;
+    }
+
+    .hint {
+      margin: 18px 0 0;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="brand">ATLAS</div>
+
+    <h1 id="heading">Return to ATLAS</h1>
+
+    <p id="description">
+      Open ATLAS to check your email verification
+      and finish creating your account.
+    </p>
+
+    <a
+      id="open-atlas"
+      class="button"
+      href="intent://registration-verified#Intent;scheme=atlas;package=com.inc.atlas;end"
+    >
+      Open ATLAS
+    </a>
+
+    <p class="hint">
+      If the button does not open the app, switch back
+      to ATLAS manually. Use the same phone where you
+      started this request.
+    </p>
+  </main>
+  <script>
+    // Display text only. The URL never authorizes or completes an account change.
+    const params = new URLSearchParams(window.location.search);
+    const flow = params.get('flow');
+    if (flow === 'change-email') {
+      document.getElementById('heading').textContent = 'Return to your email change';
+      document.getElementById('description').textContent =
+        'Open ATLAS to confirm the verified email and update your account profile.';
+    } else if (flow === 'password-reset') {
+      document.getElementById('heading').textContent = 'Return to sign in';
+      document.getElementById('description').textContent =
+        'Open ATLAS and sign in with your new password.';
+      const requestId = params.get('requestId');
+      if (/^[A-Za-z0-9_-]{32}$/.test(requestId || '')) {
+        const query = new URLSearchParams({
+          flow: 'password-reset', requestId, completed: '1'
+        });
+        // UI receipt only. Firebase has already handled the password reset;
+        // this link never changes credentials or grants access.
+        document.getElementById('open-atlas').href =
+          'intent://registration-verified?' + query.toString() +
+          '#Intent;scheme=atlas;package=com.inc.atlas;end';
+      }
+    }
+  </script>
+</body>
+</html>

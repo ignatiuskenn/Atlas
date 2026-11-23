@@ -1,0 +1,7 @@
+{
+  "attendanceMatchThreshold": 0.70,
+  "duplicateFaceThreshold": 0.95,
+  "livenessThreshold": 0.0,
+  "enrollmentConsistencyThreshold": 0.75,
+  "liveSampleConsistencyThreshold": 0.75
+}

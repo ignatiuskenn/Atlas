@@ -1,0 +1,6 @@
+{
+  "name": "atlas-facenet128-rule-validation",
+  "private": true,
+  "scripts": {"test:rules": "node facenet128_registration.cjs && node facenet128_rules.cjs"},
+  "devDependencies": {"@firebase/rules-unit-testing": "4.0.1", "firebase": "11.10.0"}
+}

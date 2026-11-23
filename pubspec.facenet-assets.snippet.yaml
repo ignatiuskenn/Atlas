@@ -1,0 +1,5 @@
+# Merge this entry into the EXISTING flutter/assets section of pubspec.yaml.
+# Do not replace your whole pubspec.yaml with this fragment.
+flutter:
+  assets:
+    - assets/models/facenet.tflite
