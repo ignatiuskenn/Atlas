@@ -1,0 +1,3 @@
+# Exclude backup folder and app icon/splash PNGs from the knowledge graph
+android_broken_backup/
+*.png

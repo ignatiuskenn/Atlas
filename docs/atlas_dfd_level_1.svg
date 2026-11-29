@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 2490" width="1920" height="2490" font-family="'Segoe UI', Inter, Arial, sans-serif">
+<defs>
+  <marker id="arr-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/></marker>
+  <marker id="arr-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/></marker>
+  <marker id="arr-ds" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>
+  <marker id="arr-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+</defs>
+<rect width="1920" height="2490" fill="#ffffff"/>
+<rect x="600" y="24" width="720" height="48" rx="10" fill="#1b2a4a"/>
+<text x="960" y="55" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">ATLAS Data Flow Diagram Level 1</text>
+<text x="960" y="98" text-anchor="middle" fill="#64748b" font-size="16" font-style="italic">Attendance Logging, Tracking, &amp; Analytics System</text>
+<rect x="24" y="120" width="1872" height="214" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0"/>
+<rect x="740" y="126" width="390" height="202" rx="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.8"/>
+<path d="M 740 138 A 12 12 0 0 1 752 126 L 1118 126 A 12 12 0 0 1 1130 138 L 1130 162 L 740 162 Z" fill="#3b6db3"/>
+<text x="935" y="150" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">P1.0</text>
+<text x="935" y="231" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Manage Accounts</text>
+<text x="935" y="256" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">and Access</text>
+<text x="935" y="279" text-anchor="middle" fill="#475569" font-size="11.8">Registration, roster match, email verification &amp; auth</text>
+<rect x="48" y="149" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="175" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E1</tspan>  Student</text>
+<line x1="280" y1="164" x2="740" y2="164" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="159" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Registration, credentials &amp; verification</text>
+<line x1="740" y1="178" x2="280" y2="178" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="191" text-anchor="middle" fill="#0f766e" font-size="11.2">Account, verification &amp; login status</text>
+<rect x="48" y="205" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="231" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E2</tspan>  Administrator</text>
+<line x1="280" y1="220" x2="740" y2="220" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="215" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Login &amp; account-recovery credentials</text>
+<line x1="740" y1="234" x2="280" y2="234" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="247" text-anchor="middle" fill="#0f766e" font-size="11.2">Auth result &amp; admin dashboard access</text>
+<rect x="48" y="261" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="287" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E3</tspan>  Super-administrator</text>
+<line x1="280" y1="276" x2="740" y2="276" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="271" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Login &amp; account-recovery credentials</text>
+<line x1="740" y1="290" x2="280" y2="290" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="303" text-anchor="middle" fill="#0f766e" font-size="11.2">Auth result &amp; super-admin access</text>
+<rect x="1596" y="177" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="203" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D1</tspan>  Accounts and Roles</text>
+<line x1="1130" y1="192" x2="1596" y2="192" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="187" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Create / update account &amp; role</text>
+<line x1="1596" y1="206" x2="1130" y2="206" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="219" text-anchor="middle" fill="#475569" font-size="11.2">Account &amp; role records</text>
+<rect x="1596" y="233" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="259" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D2</tspan>  Eligible Roster &amp; Profiles</text>
+<line x1="1130" y1="248" x2="1596" y2="248" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="243" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Link account to roster record</text>
+<line x1="1596" y1="262" x2="1130" y2="262" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="275" text-anchor="middle" fill="#475569" font-size="11.2">Eligible-roster match &amp; status</text>
+<rect x="24" y="348" width="1872" height="270" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0"/>
+<rect x="740" y="354" width="390" height="258" rx="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.8"/>
+<path d="M 740 366 A 12 12 0 0 1 752 354 L 1118 354 A 12 12 0 0 1 1130 366 L 1130 390 L 740 390 Z" fill="#3b6db3"/>
+<text x="935" y="378" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">P2.0</text>
+<text x="935" y="487" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Manage Student Profiles</text>
+<text x="935" y="512" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">and Facial Enrollment</text>
+<text x="935" y="535" text-anchor="middle" fill="#475569" font-size="11.8">On-device FaceNet-128 embeddings &amp; change requests</text>
+<rect x="48" y="405" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="431" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E1</tspan>  Student</text>
+<line x1="280" y1="420" x2="740" y2="420" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="415" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Face enrollment, replacement &amp; change request</text>
+<line x1="740" y1="434" x2="280" y2="434" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="447" text-anchor="middle" fill="#0f766e" font-size="11.2">Profile info, enrollment &amp; request status</text>
+<rect x="48" y="461" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="487" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E2</tspan>  Administrator</text>
+<line x1="280" y1="476" x2="740" y2="476" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="471" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Profile updates &amp; face-change decisions</text>
+<line x1="740" y1="490" x2="280" y2="490" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="503" text-anchor="middle" fill="#0f766e" font-size="11.2">Student profiles &amp; request queue</text>
+<rect x="48" y="517" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="543" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E3</tspan>  Super-administrator</text>
+<line x1="280" y1="532" x2="740" y2="532" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="527" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Profile updates &amp; face-change decisions</text>
+<line x1="740" y1="546" x2="280" y2="546" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="559" text-anchor="middle" fill="#0f766e" font-size="11.2">Student profiles &amp; request queue</text>
+<rect x="1596" y="377" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="403" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D2</tspan>  Eligible Roster &amp; Profiles</text>
+<line x1="1130" y1="392" x2="1596" y2="392" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="387" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Update student profile details</text>
+<line x1="1596" y1="406" x2="1130" y2="406" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="419" text-anchor="middle" fill="#475569" font-size="11.2">Student profile records</text>
+<rect x="1596" y="433" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="459" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D3</tspan>  Facial Embeddings</text>
+<line x1="1130" y1="448" x2="1596" y2="448" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="443" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Store / replace FaceNet-128 embedding</text>
+<line x1="1596" y1="462" x2="1130" y2="462" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="475" text-anchor="middle" fill="#475569" font-size="11.2">Existing enrollment metadata</text>
+<rect x="1596" y="489" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="515" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D6</tspan>  Requests and Attachments</text>
+<line x1="1130" y1="504" x2="1596" y2="504" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="499" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Save / update face-change requests</text>
+<line x1="1596" y1="518" x2="1130" y2="518" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="531" text-anchor="middle" fill="#475569" font-size="11.2">Pending face-change requests</text>
+<rect x="1596" y="545" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="571" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D7</tspan>  Audit Logs</text>
+<line x1="1130" y1="566" x2="1596" y2="566" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="561" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Record profile &amp; face-change audit entry</text>
+<rect x="24" y="632" width="1872" height="214" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0"/>
+<rect x="740" y="638" width="390" height="202" rx="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.8"/>
+<path d="M 740 650 A 12 12 0 0 1 752 638 L 1118 638 A 12 12 0 0 1 1130 650 L 1130 674 L 740 674 Z" fill="#3b6db3"/>
+<text x="935" y="662" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">P3.0</text>
+<text x="935" y="753" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Manage Events</text>
+<text x="935" y="779" text-anchor="middle" fill="#475569" font-size="11.8">Schedules, geofence coordinates, radius &amp; phases</text>
+<rect x="48" y="661" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="687" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E1</tspan>  Student</text>
+<line x1="280" y1="676" x2="740" y2="676" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="671" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Event-list &amp; event-detail queries</text>
+<line x1="740" y1="690" x2="280" y2="690" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="703" text-anchor="middle" fill="#0f766e" font-size="11.2">Event lists, details &amp; active phases</text>
+<rect x="48" y="717" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="743" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E2</tspan>  Administrator</text>
+<line x1="280" y1="732" x2="740" y2="732" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="727" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Event details, geofence, points &amp; phases</text>
+<line x1="740" y1="746" x2="280" y2="746" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="759" text-anchor="middle" fill="#0f766e" font-size="11.2">Event summaries &amp; operation results</text>
+<rect x="48" y="773" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="799" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E3</tspan>  Super-administrator</text>
+<line x1="280" y1="788" x2="740" y2="788" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="783" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Event details, geofence, points &amp; phases</text>
+<line x1="740" y1="802" x2="280" y2="802" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="815" text-anchor="middle" fill="#0f766e" font-size="11.2">Event summaries &amp; operation results</text>
+<rect x="1596" y="689" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="715" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D4</tspan>  Events</text>
+<line x1="1130" y1="704" x2="1596" y2="704" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="699" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Create / update event &amp; phase settings</text>
+<line x1="1596" y1="718" x2="1130" y2="718" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="731" text-anchor="middle" fill="#475569" font-size="11.2">Event schedules, geofence &amp; summaries</text>
+<rect x="1596" y="745" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="771" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D7</tspan>  Audit Logs</text>
+<line x1="1130" y1="766" x2="1596" y2="766" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="761" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Record event-management audit entry</text>
+<rect x="24" y="860" width="1872" height="438" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0"/>
+<rect x="740" y="866" width="390" height="426" rx="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.8"/>
+<path d="M 740 878 A 12 12 0 0 1 752 866 L 1118 866 A 12 12 0 0 1 1130 878 L 1130 902 L 740 902 Z" fill="#3b6db3"/>
+<text x="935" y="890" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">P4.0</text>
+<text x="935" y="1083" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Verify and Record</text>
+<text x="935" y="1108" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Attendance</text>
+<text x="935" y="1131" text-anchor="middle" fill="#475569" font-size="11.8">Online verification, offline queue sync &amp; corrections</text>
+<rect x="48" y="1001" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1027" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E1</tspan>  Student</text>
+<line x1="280" y1="1016" x2="740" y2="1016" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1011" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Event ID, action, time, GPS, face &amp; queued capture</text>
+<line x1="740" y1="1030" x2="280" y2="1030" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1043" text-anchor="middle" fill="#0f766e" font-size="11.2">Confirmed, pending, failed or rejected status</text>
+<rect x="48" y="1057" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1083" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E2</tspan>  Administrator</text>
+<line x1="280" y1="1072" x2="740" y2="1072" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1067" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Authorized attendance corrections &amp; queries</text>
+<line x1="740" y1="1086" x2="280" y2="1086" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1099" text-anchor="middle" fill="#0f766e" font-size="11.2">Updated attendance &amp; event summaries</text>
+<rect x="48" y="1113" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1139" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E3</tspan>  Super-administrator</text>
+<line x1="280" y1="1128" x2="740" y2="1128" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1123" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Authorized attendance corrections &amp; queries</text>
+<line x1="740" y1="1142" x2="280" y2="1142" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1155" text-anchor="middle" fill="#0f766e" font-size="11.2">Updated attendance &amp; event summaries</text>
+<rect x="1596" y="889" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="915" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D2</tspan>  Eligible Roster &amp; Profiles</text>
+<line x1="1130" y1="904" x2="1596" y2="904" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="899" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Update attendance &amp; servicing-point summary</text>
+<line x1="1596" y1="918" x2="1130" y2="918" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="931" text-anchor="middle" fill="#475569" font-size="11.2">Student identity &amp; account status</text>
+<rect x="1596" y="945" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="971" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D3</tspan>  Facial Embeddings</text>
+<line x1="1596" y1="966" x2="1130" y2="966" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="961" text-anchor="middle" fill="#475569" font-size="11.2">Enrolled FaceNet-128 embedding</text>
+<rect x="1596" y="1001" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1027" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D4</tspan>  Events</text>
+<line x1="1130" y1="1016" x2="1596" y2="1016" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1011" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Update event attendance summaries</text>
+<line x1="1596" y1="1030" x2="1130" y2="1030" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1043" text-anchor="middle" fill="#475569" font-size="11.2">Event schedule, phase &amp; geofence radius</text>
+<rect x="1596" y="1057" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1083" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D5</tspan>  Attendance &amp; Receipts</text>
+<line x1="1130" y1="1072" x2="1596" y2="1072" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1067" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Save verified attendance &amp; receipts</text>
+<line x1="1596" y1="1086" x2="1130" y2="1086" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1099" text-anchor="middle" fill="#475569" font-size="11.2">Existing attendance records</text>
+<rect x="1596" y="1113" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1139" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D8</tspan>  Device Offline Queue</text>
+<line x1="1130" y1="1128" x2="1596" y2="1128" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1123" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Save pending offline capture &amp; status</text>
+<line x1="1596" y1="1142" x2="1130" y2="1142" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1155" text-anchor="middle" fill="#475569" font-size="11.2">Queued offline capture for sync</text>
+<rect x="1596" y="1169" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1195" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D11</tspan>  System Configuration</text>
+<line x1="1596" y1="1190" x2="1130" y2="1190" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1185" text-anchor="middle" fill="#475569" font-size="11.2">FaceNet &amp; GPS verification policies</text>
+<rect x="1596" y="1225" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1251" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D7</tspan>  Audit Logs</text>
+<line x1="1130" y1="1246" x2="1596" y2="1246" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1241" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Record attendance correction audit entry</text>
+<rect x="24" y="1312" width="1872" height="326" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0"/>
+<rect x="740" y="1318" width="390" height="314" rx="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.8"/>
+<path d="M 740 1330 A 12 12 0 0 1 752 1318 L 1118 1318 A 12 12 0 0 1 1130 1330 L 1130 1354 L 740 1354 Z" fill="#3b6db3"/>
+<text x="935" y="1342" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">P5.0</text>
+<text x="935" y="1489" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Manage Excuse Letters</text>
+<text x="935" y="1515" text-anchor="middle" fill="#475569" font-size="11.8">Submissions, attachments, reviews &amp; attendance adjustments</text>
+<rect x="48" y="1397" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1423" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E1</tspan>  Student</text>
+<line x1="280" y1="1412" x2="740" y2="1412" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1407" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Excuse details, attachments &amp; status queries</text>
+<line x1="740" y1="1426" x2="280" y2="1426" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1439" text-anchor="middle" fill="#0f766e" font-size="11.2">Submission status, decisions &amp; review notes</text>
+<rect x="48" y="1453" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1479" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E2</tspan>  Administrator</text>
+<line x1="280" y1="1468" x2="740" y2="1468" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1463" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Approval / rejection decisions &amp; review notes</text>
+<line x1="740" y1="1482" x2="280" y2="1482" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1495" text-anchor="middle" fill="#0f766e" font-size="11.2">Excuse queue &amp; revised attendance info</text>
+<rect x="48" y="1509" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1535" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E3</tspan>  Super-administrator</text>
+<line x1="280" y1="1524" x2="740" y2="1524" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1519" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Approval / rejection decisions &amp; review notes</text>
+<line x1="740" y1="1538" x2="280" y2="1538" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1551" text-anchor="middle" fill="#0f766e" font-size="11.2">Excuse queue &amp; revised attendance info</text>
+<rect x="1596" y="1341" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1367" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D6</tspan>  Requests and Attachments</text>
+<line x1="1130" y1="1356" x2="1596" y2="1356" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1351" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Store excuse letter, attachment &amp; decision</text>
+<line x1="1596" y1="1370" x2="1130" y2="1370" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1383" text-anchor="middle" fill="#475569" font-size="11.2">Submitted excuse letters &amp; attachments</text>
+<rect x="1596" y="1397" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1423" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D5</tspan>  Attendance &amp; Receipts</text>
+<line x1="1130" y1="1412" x2="1596" y2="1412" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1407" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Apply approved attendance adjustments</text>
+<line x1="1596" y1="1426" x2="1130" y2="1426" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1439" text-anchor="middle" fill="#475569" font-size="11.2">Affected attendance records</text>
+<rect x="1596" y="1453" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1479" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D2</tspan>  Eligible Roster &amp; Profiles</text>
+<line x1="1130" y1="1468" x2="1596" y2="1468" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1463" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Update student servicing-point summaries</text>
+<line x1="1596" y1="1482" x2="1130" y2="1482" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1495" text-anchor="middle" fill="#475569" font-size="11.2">Student summary records</text>
+<rect x="1596" y="1509" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1535" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D4</tspan>  Events</text>
+<line x1="1130" y1="1524" x2="1596" y2="1524" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1519" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Update event attendance summaries</text>
+<line x1="1596" y1="1538" x2="1130" y2="1538" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1551" text-anchor="middle" fill="#475569" font-size="11.2">Event summary records</text>
+<rect x="1596" y="1565" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1591" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D7</tspan>  Audit Logs</text>
+<line x1="1130" y1="1586" x2="1596" y2="1586" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1581" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Record excuse-review audit entry</text>
+<rect x="24" y="1652" width="1872" height="326" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0"/>
+<rect x="740" y="1658" width="390" height="314" rx="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.8"/>
+<path d="M 740 1670 A 12 12 0 0 1 752 1658 L 1118 1658 A 12 12 0 0 1 1130 1670 L 1130 1694 L 740 1694 Z" fill="#3b6db3"/>
+<text x="935" y="1682" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">P6.0</text>
+<text x="935" y="1819" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Generate Analytics</text>
+<text x="935" y="1844" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">and Reports</text>
+<text x="935" y="1867" text-anchor="middle" fill="#475569" font-size="11.8">Reports, exports &amp; AI-assisted attendance analysis</text>
+<rect x="48" y="1765" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1791" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E2</tspan>  Administrator</text>
+<line x1="280" y1="1780" x2="740" y2="1780" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1775" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Report filters, export &amp; NL analytics queries</text>
+<line x1="740" y1="1794" x2="280" y2="1794" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1807" text-anchor="middle" fill="#0f766e" font-size="11.2">Summaries, exports &amp; analytical insights</text>
+<rect x="48" y="1821" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="1847" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E3</tspan>  Super-administrator</text>
+<line x1="280" y1="1836" x2="740" y2="1836" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="1831" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Report filters, export &amp; NL analytics queries</text>
+<line x1="740" y1="1850" x2="280" y2="1850" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="1863" text-anchor="middle" fill="#0f766e" font-size="11.2">Summaries, exports &amp; analytical insights</text>
+<rect x="1596" y="1681" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1707" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D2</tspan>  Eligible Roster &amp; Profiles</text>
+<line x1="1596" y1="1702" x2="1130" y2="1702" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1697" text-anchor="middle" fill="#475569" font-size="11.2">Permitted student records</text>
+<rect x="1596" y="1737" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1763" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D4</tspan>  Events</text>
+<line x1="1596" y1="1758" x2="1130" y2="1758" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1753" text-anchor="middle" fill="#475569" font-size="11.2">Permitted event records</text>
+<rect x="1596" y="1793" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1819" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D5</tspan>  Attendance &amp; Receipts</text>
+<line x1="1596" y1="1814" x2="1130" y2="1814" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1809" text-anchor="middle" fill="#475569" font-size="11.2">Permitted attendance records</text>
+<rect x="1596" y="1849" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="1875" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D9</tspan>  Analytics Conversations</text>
+<line x1="1130" y1="1864" x2="1596" y2="1864" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="1859" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Save admin question &amp; AI response</text>
+<line x1="1596" y1="1878" x2="1130" y2="1878" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="1891" text-anchor="middle" fill="#475569" font-size="11.2">Admin conversation history</text>
+<rect x="1596" y="1905" width="276" height="42" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="1.4"/>
+<text x="1734" y="1931" text-anchor="middle" fill="#14532d" font-size="12.8"><tspan font-weight="700">E4</tspan>  Gemini AI Service</text>
+<line x1="1130" y1="1920" x2="1596" y2="1920" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr-ext)"/>
+<text x="1363" y="1915" text-anchor="middle" fill="#15803d" font-size="11.2">Authorized attendance context &amp; prompts</text>
+<line x1="1596" y1="1934" x2="1130" y2="1934" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr-ext)"/>
+<text x="1363" y="1947" text-anchor="middle" fill="#15803d" font-size="11.2">Descriptive &amp; comparative AI responses</text>
+<rect x="24" y="1992" width="1872" height="382" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0"/>
+<rect x="740" y="1998" width="390" height="370" rx="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.8"/>
+<path d="M 740 2010 A 12 12 0 0 1 752 1998 L 1118 1998 A 12 12 0 0 1 1130 2010 L 1130 2034 L 740 2034 Z" fill="#3b6db3"/>
+<text x="935" y="2022" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">P7.0</text>
+<text x="935" y="2187" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">Manage Administration</text>
+<text x="935" y="2212" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="700">and Restricted Maintenance</text>
+<text x="935" y="2235" text-anchor="middle" fill="#475569" font-size="11.8">Admin accounts, audit logs, policies, bulk roster &amp; trash</text>
+<rect x="48" y="2133" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="2159" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E2</tspan>  Administrator</text>
+<line x1="280" y1="2148" x2="740" y2="2148" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="2143" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Permitted audit-record queries</text>
+<line x1="740" y1="2162" x2="280" y2="2162" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="2175" text-anchor="middle" fill="#0f766e" font-size="11.2">Permitted audit-log records</text>
+<rect x="48" y="2189" width="232" height="42" rx="8" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.4"/>
+<text x="164" y="2215" text-anchor="middle" fill="#1e293b" font-size="13"><tspan font-weight="700">E3</tspan>  Super-administrator</text>
+<line x1="280" y1="2204" x2="740" y2="2204" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="510" y="2199" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Admin accounts, policies, roster &amp; trash ops</text>
+<line x1="740" y1="2218" x2="280" y2="2218" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-out)"/>
+<text x="510" y="2231" text-anchor="middle" fill="#0f766e" font-size="11.2">Account, policy, audit &amp; maintenance results</text>
+<rect x="1596" y="2021" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="2047" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D1</tspan>  Accounts and Roles</text>
+<line x1="1130" y1="2036" x2="1596" y2="2036" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="2031" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Create / update admin accounts &amp; roles</text>
+<line x1="1596" y1="2050" x2="1130" y2="2050" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="2063" text-anchor="middle" fill="#475569" font-size="11.2">Admin account &amp; role records</text>
+<rect x="1596" y="2077" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="2103" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D2</tspan>  Eligible Roster &amp; Profiles</text>
+<line x1="1130" y1="2092" x2="1596" y2="2092" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="2087" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Bulk roster updates &amp; student archival</text>
+<line x1="1596" y1="2106" x2="1130" y2="2106" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="2119" text-anchor="middle" fill="#475569" font-size="11.2">Student &amp; roster records</text>
+<rect x="1596" y="2133" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="2159" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D4</tspan>  Events</text>
+<line x1="1130" y1="2148" x2="1596" y2="2148" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="2143" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Archive, restore or purge events</text>
+<line x1="1596" y1="2162" x2="1130" y2="2162" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="2175" text-anchor="middle" fill="#475569" font-size="11.2">Event records</text>
+<rect x="1596" y="2189" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="2215" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D10</tspan>  Archived Records</text>
+<line x1="1130" y1="2204" x2="1596" y2="2204" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="2199" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Store archived records / purge trash</text>
+<line x1="1596" y1="2218" x2="1130" y2="2218" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="2231" text-anchor="middle" fill="#475569" font-size="11.2">Archived records for restore</text>
+<rect x="1596" y="2245" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="2271" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D11</tspan>  System Configuration</text>
+<line x1="1130" y1="2260" x2="1596" y2="2260" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="2255" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Update FaceNet &amp; GPS policies</text>
+<line x1="1596" y1="2274" x2="1130" y2="2274" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="2287" text-anchor="middle" fill="#475569" font-size="11.2">Current configuration records</text>
+<rect x="1596" y="2301" width="276" height="42" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.4"/>
+<text x="1734" y="2327" text-anchor="middle" fill="#2e1065" font-size="12.8"><tspan font-weight="700">D7</tspan>  Audit Logs</text>
+<line x1="1130" y1="2316" x2="1596" y2="2316" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1363" y="2311" text-anchor="middle" fill="#1e3a5f" font-size="11.2">Record administrative action audit entry</text>
+<line x1="1596" y1="2330" x2="1130" y2="2330" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-ds)"/>
+<text x="1363" y="2343" text-anchor="middle" fill="#475569" font-size="11.2">Permitted audit-log records</text>
+<rect x="530" y="2400" width="860" height="58" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="558" y="2417" width="32" height="24" rx="4" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.5"/>
+<rect x="558" y="2417" width="32" height="8" rx="2" fill="#3b6db3"/>
+<text x="600" y="2434" fill="#334155" font-size="13.5" font-weight="500">Process</text>
+<rect x="690" y="2417" width="32" height="24" rx="4" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.5"/>
+<text x="732" y="2434" fill="#334155" font-size="13.5" font-weight="500">External Entity</text>
+<rect x="866" y="2417" width="32" height="24" rx="4" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="908" y="2434" fill="#334155" font-size="13.5" font-weight="500">Data Store</text>
+<rect x="1018" y="2417" width="32" height="24" rx="4" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+<text x="1060" y="2434" fill="#334155" font-size="13.5" font-weight="500">External Service</text>
+<line x1="1204" y1="2429" x2="1244" y2="2429" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<text x="1254" y="2434" fill="#334155" font-size="13.5" font-weight="500">Data Flow</text>
+</svg>

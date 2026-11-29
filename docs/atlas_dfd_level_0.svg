@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1040" width="1680" height="1040" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- White Canvas -->
+  <rect width="1680" height="1040" fill="#ffffff"/>
+
+  <!-- Top Title Banner -->
+  <rect x="460" y="28" width="760" height="48" rx="10" fill="#1b2a4a" filter="url(#shadow)"/>
+  <text x="840" y="59" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700" letter-spacing="0.2">Attendance Logging, Tracking, &amp; Analytics System</text>
+  <text x="840" y="102" text-anchor="middle" fill="#64748b" font-size="16" font-style="italic">ATLAS Context Diagram — Data Flow Diagram Level 0</text>
+
+  <!-- ==================== EXTERNAL ENTITIES ==================== -->
+
+  <!-- E1: Student (Top Left) -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="152" width="260" height="78" rx="10" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.6"/>
+    <text x="190" y="185" text-anchor="middle" fill="#1e293b" font-size="16" font-weight="700">E1</text>
+    <text x="190" y="209" text-anchor="middle" fill="#334155" font-size="15">(Student)</text>
+  </g>
+
+  <!-- E2: Administrator (Top Right) -->
+  <g filter="url(#shadow)">
+    <rect x="1360" y="152" width="260" height="78" rx="10" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.6"/>
+    <text x="1490" y="185" text-anchor="middle" fill="#1e293b" font-size="16" font-weight="700">E2</text>
+    <text x="1490" y="209" text-anchor="middle" fill="#334155" font-size="15">(Administrator)</text>
+  </g>
+
+  <!-- E3: Super-administrator (Bottom Left) -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="768" width="260" height="78" rx="10" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.6"/>
+    <text x="190" y="801" text-anchor="middle" fill="#1e293b" font-size="16" font-weight="700">E3</text>
+    <text x="190" y="825" text-anchor="middle" fill="#334155" font-size="15">(Super-administrator)</text>
+  </g>
+
+  <!-- E4: Gemini AI Service (Bottom Right - External Service) -->
+  <g filter="url(#shadow)">
+    <rect x="1360" y="768" width="260" height="78" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="1.6"/>
+    <text x="1490" y="801" text-anchor="middle" fill="#14532d" font-size="16" font-weight="700">E4</text>
+    <text x="1490" y="825" text-anchor="middle" fill="#166534" font-size="15">(Gemini AI Service)</text>
+  </g>
+
+  <!-- ==================== CENTRAL PROCESS P0 ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="620" y="405" width="440" height="190" rx="14" fill="#e6f0fb" stroke="#3b6db3" stroke-width="2"/>
+    <path d="M 620 419 A 14 14 0 0 1 634 405 L 1046 405 A 14 14 0 0 1 1060 419 L 1060 448 L 620 448 Z" fill="#3b6db3"/>
+    <text x="840" y="433" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">P0</text>
+    <text x="840" y="494" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="700">ATLAS Integrated Attendance</text>
+    <text x="840" y="523" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="700">Monitoring Platform</text>
+    <text x="840" y="556" text-anchor="middle" fill="#475569" font-size="12.5">Android App  •  On-Device FaceNet-128 &amp; GPS  •  Offline Queue</text>
+    <text x="840" y="575" text-anchor="middle" fill="#475569" font-size="12.5">Firebase Services &amp; Cloud Functions (Internal Boundary)</text>
+  </g>
+
+  <!-- ==================== DATA FLOW ARROWS ==================== -->
+
+  <!-- E1 -> P0 (Incoming) -->
+  <polyline points="150,230 150,468 620,468" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="166" y="362" font-weight="700" fill="#1d4ed8">Student Inputs →</text>
+    <text x="166" y="382">• Registration details, biometric consent &amp; login credentials</text>
+    <text x="166" y="401">• Face enrollment, verification &amp; face-data-change requests</text>
+    <text x="166" y="420">• Event selection/ID, attendance action &amp; GPS/offline captures</text>
+    <text x="166" y="439">• Excuse-letter submissions, attachments &amp; record queries</text>
+  </g>
+
+  <!-- P0 -> E1 (Outgoing) -->
+  <polyline points="730,405 730,191 320,191" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="342" y="216" font-weight="700" fill="#0f766e">← Student Outputs</text>
+    <text x="342" y="236">• Registration, email-verification &amp; login results</text>
+    <text x="342" y="255">• Event schedules &amp; attendance submission status</text>
+    <text x="342" y="274">• Personal attendance records &amp; servicing points</text>
+    <text x="342" y="293">• Clearance status &amp; excuse / face-change decisions</text>
+  </g>
+
+  <!-- E2 -> P0 (Incoming) -->
+  <polyline points="1530,230 1530,468 1060,468" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="1084" y="362" font-weight="700" fill="#1d4ed8">← Administrator Inputs</text>
+    <text x="1084" y="382">• Login &amp; account-recovery credentials</text>
+    <text x="1084" y="401">• Event details, geofence radius &amp; phase changes</text>
+    <text x="1084" y="420">• Student-record updates &amp; attendance corrections</text>
+    <text x="1084" y="439">• Excuse/face-change decisions &amp; AI analytics queries</text>
+  </g>
+
+  <!-- P0 -> E2 (Outgoing) -->
+  <polyline points="950,405 950,191 1360,191" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="970" y="216" font-weight="700" fill="#0f766e">Administrator Outputs →</text>
+    <text x="970" y="236">• Login results &amp; operation confirmations</text>
+    <text x="970" y="255">• Student, event summary &amp; attendance records</text>
+    <text x="970" y="274">• Submitted excuse &amp; face-change request queues</text>
+    <text x="970" y="293">• Audit logs, reports &amp; analytical responses</text>
+  </g>
+
+  <!-- E3 -> P0 (Incoming) -->
+  <polyline points="150,768 150,532 620,532" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="166" y="556" font-weight="700" fill="#1d4ed8">Super-administrator Inputs →</text>
+    <text x="166" y="576">• All Administrator inputs</text>
+    <text x="166" y="595">• Administrator-account details &amp; role updates</text>
+    <text x="166" y="614">• FaceNet &amp; GPS quality policy changes</text>
+    <text x="166" y="633">• Roster maintenance, backup import, archive/restore/delete</text>
+  </g>
+
+  <!-- P0 -> E3 (Outgoing) -->
+  <polyline points="730,595 730,807 320,807" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="342" y="704" font-weight="700" fill="#0f766e">← Super-administrator Outputs</text>
+    <text x="342" y="724">• All Administrator outputs</text>
+    <text x="342" y="743">• Administrator-account records</text>
+    <text x="342" y="762">• Active face &amp; GPS policy configurations</text>
+    <text x="342" y="781">• Maintenance, trash &amp; backup export results</text>
+  </g>
+
+  <!-- P0 -> E4 (Outgoing to Gemini AI Service) -->
+  <polyline points="1060,532 1530,532 1530,768" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="1084" y="556" font-weight="700" fill="#15803d">Backend Analytics Request →</text>
+    <text x="1084" y="576">• Authorized attendance context &amp; analysis prompts</text>
+    <text x="1084" y="595" fill="#64748b" font-style="italic">(No facial images or biometric embeddings sent)</text>
+  </g>
+
+  <!-- E4 -> P0 (Incoming from Gemini AI Service) -->
+  <polyline points="1360,807 950,807 950,595" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <g font-size="12.5" fill="#1e293b">
+    <text x="970" y="746" font-weight="700" fill="#15803d">← AI Analytics Response</text>
+    <text x="970" y="766">• Generated descriptive &amp; comparative</text>
+    <text x="970" y="785">  analytical responses</text>
+  </g>
+
+  <!-- ==================== LEGEND ==================== -->
+  <g transform="translate(490, 932)">
+    <rect x="0" y="0" width="700" height="58" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 4"/>
+
+    <!-- Process -->
+    <rect x="26" y="17" width="32" height="24" rx="4" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.5"/>
+    <path d="M 26 21 A 4 4 0 0 1 30 17 L 54 17 A 4 4 0 0 1 58 21 L 58 25 L 26 25 Z" fill="#3b6db3"/>
+    <text x="68" y="34" fill="#334155" font-size="13.5" font-weight="500">Process</text>
+
+    <!-- External Entity -->
+    <rect x="160" y="17" width="32" height="24" rx="4" fill="#e6effa" stroke="#8fa8c8" stroke-width="1.5"/>
+    <text x="202" y="34" fill="#334155" font-size="13.5" font-weight="500">External Entity</text>
+
+    <!-- External Service -->
+    <rect x="342" y="17" width="32" height="24" rx="4" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="384" y="34" fill="#334155" font-size="13.5" font-weight="500">External Service</text>
+
+    <!-- Data Flow -->
+    <line x1="536" y1="29" x2="578" y2="29" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="590" y="34" fill="#334155" font-size="13.5" font-weight="500">Data Flow</text>
+  </g>
+</svg>

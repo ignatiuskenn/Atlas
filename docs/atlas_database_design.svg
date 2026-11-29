@@ -1,0 +1,717 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2280 2140" width="2280" height="2140" font-family="'Segoe UI', Inter, Arial, sans-serif">
+<defs>
+  <marker id="arr-fk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>
+  <marker id="arr-sub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/></marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/></marker>
+</defs>
+<rect width="2280" height="2140" fill="#ffffff"/>
+<rect x="730" y="22" width="820" height="48" rx="10" fill="#1b2a4a"/>
+<text x="1140" y="53" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="700">ATLAS Database Design (Active Firestore Schema &amp; ERD)</text>
+<text x="1140" y="94" text-anchor="middle" fill="#64748b" font-size="15.2" font-style="italic">Attendance Logging, Tracking, &amp; Analytics System — Verified Active Collections, Subcollections &amp; External Storage</text>
+<rect x="24" y="108" width="2232" height="382" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.1"/>
+<text x="44" y="126" fill="#3b6db3" font-size="11.8" font-weight="700" letter-spacing="0.6">DOMAIN 1 — ACCOUNTS, ROLES, ELIGIBLE ROSTER &amp; PERMANENT STUDENT IDENTITY</text>
+<rect x="44" y="134" width="512" height="344" rx="10" fill="#f0f6ff" stroke="#3b6db3" stroke-width="1.6"/>
+<path d="M 44 144 A 10 10 0 0 1 54 134 L 546 134 A 10 10 0 0 1 556 144 L 556 168 L 44 168 Z" fill="#3b6db3"/>
+<text x="56" y="156" fill="#ffffff" font-size="12.6" font-weight="700">users / {authUid}</text>
+<rect x="510" y="141" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="528" y="155" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D1</text>
+<rect x="54" y="178" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="70" y="189.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="92" y="190" fill="#0f172a" font-size="11.0" font-weight="700">uid</text>
+<text x="546" y="190" text-anchor="end" fill="#64748b" font-size="10.3">string (Firebase Auth UID)</text>
+<line x1="54" y1="201" x2="546" y2="201" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="218" fill="#0f172a" font-size="11.0" font-weight="400">accountId</text>
+<text x="546" y="218" text-anchor="end" fill="#64748b" font-size="10.3">string (Student ID / Admin ID)</text>
+<line x1="54" y1="229" x2="546" y2="229" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="246" fill="#0f172a" font-size="11.0" font-weight="400">role</text>
+<text x="546" y="246" text-anchor="end" fill="#64748b" font-size="10.3">student | admin | superAdmin</text>
+<line x1="54" y1="257" x2="546" y2="257" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="274" fill="#0f172a" font-size="11.0" font-weight="400">displayName / isActive</text>
+<text x="546" y="274" text-anchor="end" fill="#64748b" font-size="10.3">string / boolean</text>
+<line x1="54" y1="285" x2="546" y2="285" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="54" y="290" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="70" y="301.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="92" y="302" fill="#0f172a" font-size="11.0" font-weight="700">studentRecordId</text>
+<text x="546" y="302" text-anchor="end" fill="#64748b" font-size="10.3">string -&gt; students (student)</text>
+<line x1="54" y1="313" x2="546" y2="313" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="330" fill="#0f172a" font-size="11.0" font-weight="400">email / emailVerified</text>
+<text x="546" y="330" text-anchor="end" fill="#64748b" font-size="10.3">string / bool (student)</text>
+<line x1="54" y1="341" x2="546" y2="341" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="358" fill="#0f172a" font-size="11.0" font-weight="400">recoveryEmail</text>
+<text x="546" y="358" text-anchor="end" fill="#64748b" font-size="10.3">string (admin variant)</text>
+<line x1="54" y1="369" x2="546" y2="369" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="386" fill="#0f172a" font-size="11.0" font-weight="400">photoUrl</text>
+<text x="546" y="386" text-anchor="end" fill="#64748b" font-size="10.3">string | null</text>
+<line x1="54" y1="397" x2="546" y2="397" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="414" fill="#0f172a" font-size="11.0" font-weight="400">createdAt / updatedAt / emailUpdatedAt</text>
+<text x="546" y="414" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<rect x="604" y="134" width="512" height="344" rx="10" fill="#f0f6ff" stroke="#3b6db3" stroke-width="1.6"/>
+<path d="M 604 144 A 10 10 0 0 1 614 134 L 1106 134 A 10 10 0 0 1 1116 144 L 1116 168 L 604 168 Z" fill="#3b6db3"/>
+<text x="616" y="156" fill="#ffffff" font-size="12.6" font-weight="700">admins / {authUid}  +  admin_ids/{adminId}</text>
+<rect x="1070" y="141" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1088" y="155" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D1</text>
+<rect x="614" y="178" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="630" y="189.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="652" y="190" fill="#0f172a" font-size="11.0" font-weight="700">uid</text>
+<text x="1106" y="190" text-anchor="end" fill="#64748b" font-size="10.3">string (FK -&gt; users)</text>
+<line x1="614" y1="201" x2="1106" y2="201" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="206" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="217.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="218" fill="#0f172a" font-size="11.0" font-weight="700">adminId</text>
+<text x="1106" y="218" text-anchor="end" fill="#64748b" font-size="10.3">string -&gt; admin_ids</text>
+<line x1="614" y1="229" x2="1106" y2="229" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="246" fill="#0f172a" font-size="11.0" font-weight="400">fullName / position</text>
+<text x="1106" y="246" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="614" y1="257" x2="1106" y2="257" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="274" fill="#0f172a" font-size="11.0" font-weight="400">email / emailVerified</text>
+<text x="1106" y="274" text-anchor="end" fill="#64748b" font-size="10.3">string / boolean</text>
+<line x1="614" y1="285" x2="1106" y2="285" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="302" fill="#0f172a" font-size="11.0" font-weight="400">role / isActive</text>
+<text x="1106" y="302" text-anchor="end" fill="#64748b" font-size="10.3">admin | superAdmin / bool</text>
+<line x1="614" y1="313" x2="1106" y2="313" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="330" fill="#0f172a" font-size="11.0" font-weight="400">createdBy / updatedBy</text>
+<text x="1106" y="330" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="614" y1="341" x2="1106" y2="341" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="358" fill="#0f172a" font-size="11.0" font-weight="400">deletionStatus</text>
+<text x="1106" y="358" text-anchor="end" fill="#64748b" font-size="10.3">string (trash transition)</text>
+<line x1="614" y1="369" x2="1106" y2="369" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="374" width="32" height="16" rx="4" fill="#ccfbf1"/>
+<text x="630" y="385.5" text-anchor="middle" fill="#0f766e" font-size="9.2" font-weight="700">SUB</text>
+<text x="652" y="386" fill="#0f172a" font-size="11.0" font-weight="400">maintenanceJobs/{jobId}</text>
+<text x="1106" y="386" text-anchor="end" fill="#64748b" font-size="10.3">backend checkpoints</text>
+<line x1="614" y1="397" x2="1106" y2="397" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="402" width="32" height="16" rx="4" fill="#ccfbf1"/>
+<text x="630" y="413.5" text-anchor="middle" fill="#0f766e" font-size="9.2" font-weight="700">SUB</text>
+<text x="652" y="414" fill="#0f172a" font-size="11.0" font-weight="400">rosterJobs/{jobId}</text>
+<text x="1106" y="414" text-anchor="end" fill="#64748b" font-size="10.3">direct roster updater</text>
+<rect x="1164" y="134" width="512" height="344" rx="10" fill="#f0f6ff" stroke="#3b6db3" stroke-width="1.6"/>
+<path d="M 1164 144 A 10 10 0 0 1 1174 134 L 1666 134 A 10 10 0 0 1 1676 144 L 1676 168 L 1164 168 Z" fill="#3b6db3"/>
+<text x="1176" y="156" fill="#ffffff" font-size="12.6" font-weight="700">eligible_students / {studentId}  +  student_ids</text>
+<rect x="1630" y="141" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1648" y="155" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D2</text>
+<rect x="1174" y="178" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1190" y="189.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1212" y="190" fill="#0f172a" font-size="11.0" font-weight="700">studentId</text>
+<text x="1666" y="190" text-anchor="end" fill="#64748b" font-size="10.3">string (^\d{2}-\d{5}$)</text>
+<line x1="1174" y1="201" x2="1666" y2="201" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="218" fill="#0f172a" font-size="11.0" font-weight="400">firstName / middleName / lastName</text>
+<text x="1666" y="218" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="1174" y1="229" x2="1666" y2="229" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="246" fill="#0f172a" font-size="11.0" font-weight="400">yearLevel / section / isActive</text>
+<text x="1666" y="246" text-anchor="end" fill="#64748b" font-size="10.3">int(1..4) / string / bool</text>
+<line x1="1174" y1="257" x2="1666" y2="257" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="262" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1190" y="273.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1212" y="274" fill="#0f172a" font-size="11.0" font-weight="700">claimedBy</text>
+<text x="1666" y="274" text-anchor="end" fill="#64748b" font-size="10.3">string | null -&gt; users</text>
+<line x1="1174" y1="285" x2="1666" y2="285" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="302" fill="#0f172a" font-size="11.0" font-weight="400">claimedAt / createdAt / updatedAt</text>
+<text x="1666" y="302" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp | null</text>
+<line x1="1174" y1="313" x2="1666" y2="313" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="330" fill="#0f172a" font-size="11.0" font-weight="400">trashed</text>
+<text x="1666" y="330" text-anchor="end" fill="#64748b" font-size="10.3">boolean (optional)</text>
+<line x1="1174" y1="341" x2="1666" y2="341" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="346" width="32" height="16" rx="4" fill="#fef3c7"/>
+<text x="1190" y="357.5" text-anchor="middle" fill="#b45309" font-size="9.2" font-weight="700">MAP</text>
+<text x="1212" y="358" fill="#0f172a" font-size="11.0" font-weight="400">student_ids/{studentId}.studentRecordId</text>
+<text x="1666" y="358" text-anchor="end" fill="#64748b" font-size="10.3">FK -&gt; students</text>
+<line x1="1174" y1="369" x2="1666" y2="369" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="374" width="32" height="16" rx="4" fill="#fef3c7"/>
+<text x="1190" y="385.5" text-anchor="middle" fill="#b45309" font-size="9.2" font-weight="700">MAP</text>
+<text x="1212" y="386" fill="#0f172a" font-size="11.0" font-weight="400">student_ids/{studentId}.uid</text>
+<text x="1666" y="386" text-anchor="end" fill="#64748b" font-size="10.3">string | null -&gt; users</text>
+<line x1="1174" y1="397" x2="1666" y2="397" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="414" fill="#0f172a" font-size="11.0" font-weight="400">student_ids.claimedAt / trashed</text>
+<text x="1666" y="414" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp / bool</text>
+<rect x="1724" y="134" width="512" height="344" rx="10" fill="#f0f6ff" stroke="#3b6db3" stroke-width="1.6"/>
+<path d="M 1724 144 A 10 10 0 0 1 1734 134 L 2226 134 A 10 10 0 0 1 2236 144 L 2236 168 L 1724 168 Z" fill="#3b6db3"/>
+<text x="1736" y="156" fill="#ffffff" font-size="12.6" font-weight="700">students / {recordId}  (Permanent Roster ID)</text>
+<rect x="2190" y="141" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="2208" y="155" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D2</text>
+<rect x="1734" y="178" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1750" y="189.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1772" y="190" fill="#0f172a" font-size="11.0" font-weight="700">recordId</text>
+<text x="2226" y="190" text-anchor="end" fill="#64748b" font-size="10.3">generated ID (legacy: authUid)</text>
+<line x1="1734" y1="201" x2="2226" y2="201" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="206" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1750" y="217.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1772" y="218" fill="#0f172a" font-size="11.0" font-weight="700">uid</text>
+<text x="2226" y="218" text-anchor="end" fill="#64748b" font-size="10.3">string | null -&gt; users</text>
+<line x1="1734" y1="229" x2="2226" y2="229" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="234" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1750" y="245.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1772" y="246" fill="#0f172a" font-size="11.0" font-weight="700">studentId</text>
+<text x="2226" y="246" text-anchor="end" fill="#64748b" font-size="10.3">string -&gt; student_ids</text>
+<line x1="1734" y1="257" x2="2226" y2="257" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="274" fill="#0f172a" font-size="11.0" font-weight="400">firstName / middleName / lastName</text>
+<text x="2226" y="274" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="1734" y1="285" x2="2226" y2="285" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="302" fill="#0f172a" font-size="11.0" font-weight="400">yearLevel / section / faceEnrolled</text>
+<text x="2226" y="302" text-anchor="end" fill="#64748b" font-size="10.3">int / string / bool</text>
+<line x1="1734" y1="313" x2="2226" y2="313" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="330" fill="#0f172a" font-size="11.0" font-weight="400">registrationStatus / accountStatus</text>
+<text x="2226" y="330" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="1734" y1="341" x2="2226" y2="341" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="358" fill="#0f172a" font-size="11.0" font-weight="400">servicingPoints / present / absent</text>
+<text x="2226" y="358" text-anchor="end" fill="#64748b" font-size="10.3">number</text>
+<line x1="1734" y1="369" x2="2226" y2="369" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="386" fill="#0f172a" font-size="11.0" font-weight="400">inOnly / outOnly / excused</text>
+<text x="2226" y="386" text-anchor="end" fill="#64748b" font-size="10.3">number</text>
+<line x1="1734" y1="397" x2="2226" y2="397" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="414" fill="#0f172a" font-size="11.0" font-weight="400">cleared / uncleared / lastAttendanceEventId</text>
+<text x="2226" y="414" text-anchor="end" fill="#64748b" font-size="10.3">bool / string</text>
+<rect x="24" y="514" width="2232" height="354" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.1"/>
+<text x="44" y="532" fill="#0f766e" font-size="11.8" font-weight="700" letter-spacing="0.6">DOMAIN 2 — BIOMETRIC EMBEDDINGS, FACE-CHANGE WORKFLOW &amp; SYSTEM POLICIES</text>
+<rect x="44" y="540" width="512" height="316" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+<path d="M 44 550 A 10 10 0 0 1 54 540 L 546 540 A 10 10 0 0 1 556 550 L 556 574 L 44 574 Z" fill="#0f766e"/>
+<text x="56" y="562" fill="#ffffff" font-size="12.6" font-weight="700">student_private / {authUid}</text>
+<rect x="510" y="547" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="528" y="561" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D3</text>
+<rect x="54" y="584" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="70" y="595.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="92" y="596" fill="#0f172a" font-size="11.0" font-weight="700">uid</text>
+<text x="546" y="596" text-anchor="end" fill="#64748b" font-size="10.3">string (Auth UID, FK -&gt; users)</text>
+<line x1="54" y1="607" x2="546" y2="607" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="624" fill="#0f172a" font-size="11.0" font-weight="400">email / emailVerified</text>
+<text x="546" y="624" text-anchor="end" fill="#64748b" font-size="10.3">string / boolean</text>
+<line x1="54" y1="635" x2="546" y2="635" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="652" fill="#0f172a" font-size="11.0" font-weight="400">faceEmbedding</text>
+<text x="546" y="652" text-anchor="end" fill="#64748b" font-size="10.3">array&lt;number&gt;[128]</text>
+<line x1="54" y1="663" x2="546" y2="663" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="680" fill="#0f172a" font-size="11.0" font-weight="400">embeddingModel</text>
+<text x="546" y="680" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="54" y1="691" x2="546" y2="691" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="708" fill="#0f172a" font-size="11.0" font-weight="400">embeddingModelVersion</text>
+<text x="546" y="708" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="54" y1="719" x2="546" y2="719" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="736" fill="#0f172a" font-size="11.0" font-weight="400">embeddingDimension</text>
+<text x="546" y="736" text-anchor="end" fill="#64748b" font-size="10.3">integer (128)</text>
+<line x1="54" y1="747" x2="546" y2="747" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="764" fill="#0f172a" font-size="11.0" font-weight="400">biometricConsentAt / biometricUpdatedAt</text>
+<text x="546" y="764" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<line x1="54" y1="775" x2="546" y2="775" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="792" fill="#0f172a" font-size="11.0" font-weight="400">emailUpdatedAt</text>
+<text x="546" y="792" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<rect x="604" y="540" width="512" height="316" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+<path d="M 604 550 A 10 10 0 0 1 614 540 L 1106 540 A 10 10 0 0 1 1116 550 L 1116 574 L 604 574 Z" fill="#0f766e"/>
+<text x="616" y="562" fill="#ffffff" font-size="12.6" font-weight="700">face_change_requests / {authUid}</text>
+<rect x="1070" y="547" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1088" y="561" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D6</text>
+<rect x="614" y="584" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="630" y="595.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="652" y="596" fill="#0f172a" font-size="11.0" font-weight="700">uid</text>
+<text x="1106" y="596" text-anchor="end" fill="#64748b" font-size="10.3">string (Auth UID, 1 active/acct)</text>
+<line x1="614" y1="607" x2="1106" y2="607" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="612" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="623.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="624" fill="#0f172a" font-size="11.0" font-weight="700">studentId</text>
+<text x="1106" y="624" text-anchor="end" fill="#64748b" font-size="10.3">string -&gt; student_ids</text>
+<line x1="614" y1="635" x2="1106" y2="635" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="652" fill="#0f172a" font-size="11.0" font-weight="400">studentName / requestId / reason</text>
+<text x="1106" y="652" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="614" y1="663" x2="1106" y2="663" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="680" fill="#0f172a" font-size="11.0" font-weight="400">status</text>
+<text x="1106" y="680" text-anchor="end" fill="#64748b" font-size="10.3">pending|approved|rejected|cancelled|completed</text>
+<line x1="614" y1="691" x2="1106" y2="691" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="696" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="707.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="708" fill="#0f172a" font-size="11.0" font-weight="700">reviewedBy / performedByAdminId</text>
+<text x="1106" y="708" text-anchor="end" fill="#64748b" font-size="10.3">string -&gt; admins</text>
+<line x1="614" y1="719" x2="1106" y2="719" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="736" fill="#0f172a" font-size="11.0" font-weight="400">performedByName / rejectionReason</text>
+<text x="1106" y="736" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="614" y1="747" x2="1106" y2="747" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="764" fill="#0f172a" font-size="11.0" font-weight="400">createdAt / reviewedAt / approvedAt</text>
+<text x="1106" y="764" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<line x1="614" y1="775" x2="1106" y2="775" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="792" fill="#0f172a" font-size="11.0" font-weight="400">completedAt / cancelledAt</text>
+<text x="1106" y="792" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp (conditional)</text>
+<rect x="1164" y="540" width="512" height="316" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+<path d="M 1164 550 A 10 10 0 0 1 1174 540 L 1666 540 A 10 10 0 0 1 1676 550 L 1676 574 L 1164 574 Z" fill="#0f766e"/>
+<text x="1176" y="562" fill="#ffffff" font-size="12.6" font-weight="700">students / {recordId} / faceChangeRequests / {id}</text>
+<rect x="1630" y="547" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1648" y="561" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D6</text>
+<rect x="1174" y="584" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1190" y="595.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1212" y="596" fill="#0f172a" font-size="11.0" font-weight="700">requestId</text>
+<text x="1666" y="596" text-anchor="end" fill="#64748b" font-size="10.3">prior face_change requestId</text>
+<line x1="1174" y1="607" x2="1666" y2="607" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="612" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1190" y="623.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1212" y="624" fill="#0f172a" font-size="11.0" font-weight="700">recordId (parent)</text>
+<text x="1666" y="624" text-anchor="end" fill="#64748b" font-size="10.3">students/{recordId}</text>
+<line x1="1174" y1="635" x2="1666" y2="635" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="640" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1190" y="651.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1212" y="652" fill="#0f172a" font-size="11.0" font-weight="700">uid / studentId</text>
+<text x="1666" y="652" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="1174" y1="663" x2="1666" y2="663" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="680" fill="#0f172a" font-size="11.0" font-weight="400">studentName / reason / status</text>
+<text x="1666" y="680" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="1174" y1="691" x2="1666" y2="691" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="708" fill="#0f172a" font-size="11.0" font-weight="400">reviewedBy / performedByAdminId</text>
+<text x="1666" y="708" text-anchor="end" fill="#64748b" font-size="10.3">string (if copied)</text>
+<line x1="1174" y1="719" x2="1666" y2="719" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="736" fill="#0f172a" font-size="11.0" font-weight="400">rejectionReason</text>
+<text x="1666" y="736" text-anchor="end" fill="#64748b" font-size="10.3">string (if copied)</text>
+<line x1="1174" y1="747" x2="1666" y2="747" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="764" fill="#0f172a" font-size="11.0" font-weight="400">createdAt / approvedAt / completedAt</text>
+<text x="1666" y="764" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<line x1="1174" y1="775" x2="1666" y2="775" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="792" fill="#0f172a" font-size="11.0" font-weight="400">(Copies prior face_change_requests doc)</text>
+<text x="1666" y="792" text-anchor="end" fill="#64748b" font-size="10.3">archive history</text>
+<rect x="1724" y="540" width="512" height="316" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+<path d="M 1724 550 A 10 10 0 0 1 1734 540 L 2226 540 A 10 10 0 0 1 2236 550 L 2236 574 L 1724 574 Z" fill="#0f766e"/>
+<text x="1736" y="562" fill="#ffffff" font-size="12.6" font-weight="700">atlas_settings / {policyId}</text>
+<rect x="2190" y="547" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="2208" y="561" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D11</text>
+<rect x="1734" y="584" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1750" y="595.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1772" y="596" fill="#0f172a" font-size="11.0" font-weight="700">policyId</text>
+<text x="2226" y="596" text-anchor="end" fill="#64748b" font-size="10.3">face_policy | location_policy</text>
+<line x1="1734" y1="607" x2="2226" y2="607" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="624" fill="#0f172a" font-size="11.0" font-weight="400">attendanceMatchThreshold</text>
+<text x="2226" y="624" text-anchor="end" fill="#64748b" font-size="10.3">number (def 0.70)</text>
+<line x1="1734" y1="635" x2="2226" y2="635" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="652" fill="#0f172a" font-size="11.0" font-weight="400">duplicateFaceThreshold</text>
+<text x="2226" y="652" text-anchor="end" fill="#64748b" font-size="10.3">number (def 0.95)</text>
+<line x1="1734" y1="663" x2="2226" y2="663" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="680" fill="#0f172a" font-size="11.0" font-weight="400">livenessThreshold</text>
+<text x="2226" y="680" text-anchor="end" fill="#64748b" font-size="10.3">number (def 0.0)</text>
+<line x1="1734" y1="691" x2="2226" y2="691" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="708" fill="#0f172a" font-size="11.0" font-weight="400">enrollmentConsistencyThreshold</text>
+<text x="2226" y="708" text-anchor="end" fill="#64748b" font-size="10.3">number (def 0.75)</text>
+<line x1="1734" y1="719" x2="2226" y2="719" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="736" fill="#0f172a" font-size="11.0" font-weight="400">liveSampleConsistencyThreshold</text>
+<text x="2226" y="736" text-anchor="end" fill="#64748b" font-size="10.3">number (def 0.75)</text>
+<line x1="1734" y1="747" x2="2226" y2="747" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="764" fill="#0f172a" font-size="11.0" font-weight="400">maximumAccuracyMeters</text>
+<text x="2226" y="764" text-anchor="end" fill="#64748b" font-size="10.3">int 1..100 (def 50)</text>
+<line x1="1734" y1="775" x2="2226" y2="775" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="792" fill="#0f172a" font-size="11.0" font-weight="400">maximumReadingAgeSeconds</text>
+<text x="2226" y="792" text-anchor="end" fill="#64748b" font-size="10.3">int 1..120 (def 30)</text>
+<rect x="24" y="892" width="2232" height="412" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.1"/>
+<text x="44" y="910" fill="#4338ca" font-size="11.8" font-weight="700" letter-spacing="0.6">DOMAIN 3 — EVENTS, ATTENDANCE LEDGER, RESERVATIONS, OFFLINE RECEIPTS &amp; EXCUSE LETTERS</text>
+<rect x="44" y="918" width="512" height="374" rx="10" fill="#f5f3ff" stroke="#4338ca" stroke-width="1.6"/>
+<path d="M 44 928 A 10 10 0 0 1 54 918 L 546 918 A 10 10 0 0 1 556 928 L 556 952 L 44 952 Z" fill="#4338ca"/>
+<text x="56" y="940" fill="#ffffff" font-size="12.6" font-weight="700">events / {eventId}  +  event_codes &amp; sequences</text>
+<rect x="510" y="925" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="528" y="939" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D4</text>
+<rect x="54" y="962" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="70" y="973.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="92" y="974" fill="#0f172a" font-size="11.0" font-weight="700">eventId</text>
+<text x="546" y="974" text-anchor="end" fill="#64748b" font-size="10.3">auto-ID (or import_&lt;hash&gt;)</text>
+<line x1="54" y1="984" x2="546" y2="984" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="54" y="989" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="70" y="1000.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="92" y="1001" fill="#0f172a" font-size="11.0" font-weight="700">eventCode</text>
+<text x="546" y="1001" text-anchor="end" fill="#64748b" font-size="10.3">EVT-001 -&gt; event_codes</text>
+<line x1="54" y1="1011" x2="546" y2="1011" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1028" fill="#0f172a" font-size="11.0" font-weight="400">eventName / description / status</text>
+<text x="546" y="1028" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="54" y1="1038" x2="546" y2="1038" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1055" fill="#0f172a" font-size="11.0" font-weight="400">attendancePhase</text>
+<text x="546" y="1055" text-anchor="end" fill="#64748b" font-size="10.3">waiting|signInOpen|signOutOpen|closed</text>
+<line x1="54" y1="1065" x2="546" y2="1065" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1082" fill="#0f172a" font-size="11.0" font-weight="400">date / startTime / signInCutoff / outStart</text>
+<text x="546" y="1082" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<line x1="54" y1="1092" x2="546" y2="1092" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1109" fill="#0f172a" font-size="11.0" font-weight="400">latitude / longitude / radiusMeters</text>
+<text x="546" y="1109" text-anchor="end" fill="#64748b" font-size="10.3">number (not GeoPoint)</text>
+<line x1="54" y1="1119" x2="546" y2="1119" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1136" fill="#0f172a" font-size="11.0" font-weight="400">pointsPerSignature / noSignOut</text>
+<text x="546" y="1136" text-anchor="end" fill="#64748b" font-size="10.3">int / boolean</text>
+<line x1="54" y1="1146" x2="546" y2="1146" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1163" fill="#0f172a" font-size="11.0" font-weight="400">present / absent / inOnly / outOnly / excused</text>
+<text x="546" y="1163" text-anchor="end" fill="#64748b" font-size="10.3">number</text>
+<line x1="54" y1="1173" x2="546" y2="1173" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1190" fill="#0f172a" font-size="11.0" font-weight="400">totalServicePoints / attendanceFinalized</text>
+<text x="546" y="1190" text-anchor="end" fill="#64748b" font-size="10.3">number / bool</text>
+<line x1="54" y1="1200" x2="546" y2="1200" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="54" y="1205" width="32" height="16" rx="4" fill="#e2e8f0"/>
+<text x="70" y="1216.5" text-anchor="middle" fill="#475569" font-size="9.2" font-weight="700">AUX</text>
+<text x="92" y="1217" fill="#0f172a" font-size="11.0" font-weight="400">event_sequences/events &amp; attendanceClosures</text>
+<text x="546" y="1217" text-anchor="end" fill="#64748b" font-size="10.3">code seq &amp; lease</text>
+<rect x="604" y="918" width="512" height="374" rx="10" fill="#f5f3ff" stroke="#4338ca" stroke-width="1.6"/>
+<path d="M 604 928 A 10 10 0 0 1 614 918 L 1106 918 A 10 10 0 0 1 1116 928 L 1116 952 L 604 952 Z" fill="#4338ca"/>
+<text x="616" y="940" fill="#ffffff" font-size="12.6" font-weight="700">events / {eventId} / attendance / {studentId}</text>
+<rect x="1070" y="925" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1088" y="939" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D5</text>
+<rect x="614" y="962" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="630" y="973.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="652" y="974" fill="#0f172a" font-size="11.0" font-weight="700">studentId</text>
+<text x="1106" y="974" text-anchor="end" fill="#64748b" font-size="10.3">public Student ID (1/event)</text>
+<line x1="614" y1="984" x2="1106" y2="984" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="989" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="1000.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="1001" fill="#0f172a" font-size="11.0" font-weight="700">eventId (parent) / studentRecordId</text>
+<text x="1106" y="1001" text-anchor="end" fill="#64748b" font-size="10.3">events / students</text>
+<line x1="614" y1="1011" x2="1106" y2="1011" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="1016" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="1027.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="1028" fill="#0f172a" font-size="11.0" font-weight="700">uid</text>
+<text x="1106" y="1028" text-anchor="end" fill="#64748b" font-size="10.3">string | null -&gt; users</text>
+<line x1="614" y1="1038" x2="1106" y2="1038" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1055" fill="#0f172a" font-size="11.0" font-weight="400">attendanceStatus / appliedStatus</text>
+<text x="1106" y="1055" text-anchor="end" fill="#64748b" font-size="10.3">present|inOnly|outOnly|excused|absent</text>
+<line x1="614" y1="1065" x2="1106" y2="1065" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1082" fill="#0f172a" font-size="11.0" font-weight="400">timeIn / timeOut / createdAt / updatedAt</text>
+<text x="1106" y="1082" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp | null</text>
+<line x1="614" y1="1092" x2="1106" y2="1092" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1109" fill="#0f172a" font-size="11.0" font-weight="400">servicePoints / appliedServicePoints</text>
+<text x="1106" y="1109" text-anchor="end" fill="#64748b" font-size="10.3">number</text>
+<line x1="614" y1="1119" x2="1106" y2="1119" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1136" fill="#0f172a" font-size="11.0" font-weight="400">studentTotalsApplied / pointsFinalized</text>
+<text x="1106" y="1136" text-anchor="end" fill="#64748b" font-size="10.3">boolean</text>
+<line x1="614" y1="1146" x2="1106" y2="1146" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1163" fill="#0f172a" font-size="11.0" font-weight="400">faceVerified / faceSimilarity / faceVerifiedAt</text>
+<text x="1106" y="1163" text-anchor="end" fill="#64748b" font-size="10.3">bool / num / TS</text>
+<line x1="614" y1="1173" x2="1106" y2="1173" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1190" fill="#0f172a" font-size="11.0" font-weight="400">attendanceSource / creditedTimeIn / Out</text>
+<text x="1106" y="1190" text-anchor="end" fill="#64748b" font-size="10.3">string / bool</text>
+<line x1="614" y1="1200" x2="1106" y2="1200" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="1205" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="1216.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="1217" fill="#0f172a" font-size="11.0" font-weight="700">manualStatus / excuseLetterId / offlineRequestId</text>
+<text x="1106" y="1217" text-anchor="end" fill="#64748b" font-size="10.3">linkages</text>
+<rect x="1164" y="918" width="512" height="374" rx="10" fill="#f5f3ff" stroke="#4338ca" stroke-width="1.6"/>
+<path d="M 1164 928 A 10 10 0 0 1 1174 918 L 1666 918 A 10 10 0 0 1 1676 928 L 1676 952 L 1164 952 Z" fill="#4338ca"/>
+<text x="1176" y="940" fill="#ffffff" font-size="12.6" font-weight="700">attendanceSubmissions &amp; offlineAttendanceRequests</text>
+<rect x="1630" y="925" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1648" y="939" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D5</text>
+<rect x="1174" y="962" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1190" y="973.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1212" y="974" fill="#0f172a" font-size="11.0" font-weight="700">key</text>
+<text x="1666" y="974" text-anchor="end" fill="#64748b" font-size="10.3">${eventId}__${studentId}__${action}</text>
+<line x1="1174" y1="984" x2="1666" y2="984" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="989" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1190" y="1000.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1212" y="1001" fill="#0f172a" font-size="11.0" font-weight="700">uid / studentId / eventId</text>
+<text x="1666" y="1001" text-anchor="end" fill="#64748b" font-size="10.3">reservation keys</text>
+<line x1="1174" y1="1011" x2="1666" y2="1011" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1028" fill="#0f172a" font-size="11.0" font-weight="400">action / requestId / onlineAttempt</text>
+<text x="1666" y="1028" text-anchor="end" fill="#64748b" font-size="10.3">signIn|signOut / bool</text>
+<line x1="1174" y1="1038" x2="1666" y2="1038" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1055" fill="#0f172a" font-size="11.0" font-weight="400">state</text>
+<text x="1666" y="1055" text-anchor="end" fill="#64748b" font-size="10.3">pending | completed | cancelled (120s)</text>
+<line x1="1174" y1="1065" x2="1666" y2="1065" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1082" fill="#0f172a" font-size="11.0" font-weight="400">capturedAt / createdAt</text>
+<text x="1666" y="1082" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<line x1="1174" y1="1092" x2="1666" y2="1092" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="1097" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1190" y="1108.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1212" y="1109" fill="#0f172a" font-size="11.0" font-weight="700">requestId (offlineAttendanceRequests)</text>
+<text x="1666" y="1109" text-anchor="end" fill="#64748b" font-size="10.3">client retry ID</text>
+<line x1="1174" y1="1119" x2="1666" y2="1119" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1136" fill="#0f172a" font-size="11.0" font-weight="400">status / attendanceStatus / eventName</text>
+<text x="1666" y="1136" text-anchor="end" fill="#64748b" font-size="10.3">completed receipt</text>
+<line x1="1174" y1="1146" x2="1666" y2="1146" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1163" fill="#0f172a" font-size="11.0" font-weight="400">capturedLatitude / capturedLongitude</text>
+<text x="1666" y="1163" text-anchor="end" fill="#64748b" font-size="10.3">number (evidence)</text>
+<line x1="1174" y1="1173" x2="1666" y2="1173" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1190" fill="#0f172a" font-size="11.0" font-weight="400">capturedAccuracyMeters / locationIsMocked</text>
+<text x="1666" y="1190" text-anchor="end" fill="#64748b" font-size="10.3">number / bool</text>
+<line x1="1174" y1="1200" x2="1666" y2="1200" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1217" fill="#0f172a" font-size="11.0" font-weight="400">(No faceEmbedding in receipt)</text>
+<text x="1666" y="1217" text-anchor="end" fill="#64748b" font-size="10.3">verified receipt</text>
+<rect x="1724" y="918" width="512" height="374" rx="10" fill="#f5f3ff" stroke="#4338ca" stroke-width="1.6"/>
+<path d="M 1724 928 A 10 10 0 0 1 1734 918 L 2226 918 A 10 10 0 0 1 2236 928 L 2236 952 L 1724 952 Z" fill="#4338ca"/>
+<text x="1736" y="940" fill="#ffffff" font-size="12.6" font-weight="700">excuseLetters / {eventId}_{authUid}</text>
+<rect x="2190" y="925" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="2208" y="939" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D6</text>
+<rect x="1734" y="962" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1750" y="973.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1772" y="974" fill="#0f172a" font-size="11.0" font-weight="700">letterId</text>
+<text x="2226" y="974" text-anchor="end" fill="#64748b" font-size="10.3">${eventId}_${authUid} (top-level)</text>
+<line x1="1734" y1="984" x2="2226" y2="984" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="989" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1750" y="1000.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1772" y="1001" fill="#0f172a" font-size="11.0" font-weight="700">eventId / eventCode / eventName</text>
+<text x="2226" y="1001" text-anchor="end" fill="#64748b" font-size="10.3">-&gt; events</text>
+<line x1="1734" y1="1011" x2="2226" y2="1011" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="1016" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1750" y="1027.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1772" y="1028" fill="#0f172a" font-size="11.0" font-weight="700">uid / studentId / studentName</text>
+<text x="2226" y="1028" text-anchor="end" fill="#64748b" font-size="10.3">-&gt; users / students</text>
+<line x1="1734" y1="1038" x2="2226" y2="1038" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1055" fill="#0f172a" font-size="11.0" font-weight="400">originalFileName / contentType</text>
+<text x="2226" y="1055" text-anchor="end" fill="#64748b" font-size="10.3">string (application/pdf)</text>
+<line x1="1734" y1="1065" x2="2226" y2="1065" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1082" fill="#0f172a" font-size="11.0" font-weight="400">storagePath / downloadUrl</text>
+<text x="2226" y="1082" text-anchor="end" fill="#64748b" font-size="10.3">Cloud Storage ref</text>
+<line x1="1734" y1="1092" x2="2226" y2="1092" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1109" fill="#0f172a" font-size="11.0" font-weight="400">fileSizeBytes</text>
+<text x="2226" y="1109" text-anchor="end" fill="#64748b" font-size="10.3">integer (max 5 MB)</text>
+<line x1="1734" y1="1119" x2="2226" y2="1119" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1136" fill="#0f172a" font-size="11.0" font-weight="400">status</text>
+<text x="2226" y="1136" text-anchor="end" fill="#64748b" font-size="10.3">pending | approved | rejected</text>
+<line x1="1734" y1="1146" x2="2226" y2="1146" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1163" fill="#0f172a" font-size="11.0" font-weight="400">submittedAt / updatedAt / reviewedAt</text>
+<text x="2226" y="1163" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp | null</text>
+<line x1="1734" y1="1173" x2="2226" y2="1173" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="1178" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1750" y="1189.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1772" y="1190" fill="#0f172a" font-size="11.0" font-weight="700">reviewedBy / reviewNote</text>
+<text x="2226" y="1190" text-anchor="end" fill="#64748b" font-size="10.3">string | null</text>
+<line x1="1734" y1="1200" x2="2226" y2="1200" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1217" fill="#0f172a" font-size="11.0" font-weight="400">reviewHistory / lastReviewOperationId</text>
+<text x="2226" y="1217" text-anchor="end" fill="#64748b" font-size="10.3">array&lt;map&gt; / string</text>
+<rect x="24" y="1328" width="2232" height="382" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.1"/>
+<text x="44" y="1346" fill="#15803d" font-size="11.8" font-weight="700" letter-spacing="0.6">DOMAIN 4 — AI ANALYTICS, AUDIT LOGS, TRASH ARCHIVES &amp; MAINTENANCE CONTROL</text>
+<rect x="44" y="1354" width="512" height="344" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<path d="M 44 1364 A 10 10 0 0 1 54 1354 L 546 1354 A 10 10 0 0 1 556 1364 L 556 1388 L 44 1388 Z" fill="#15803d"/>
+<text x="56" y="1376" fill="#ffffff" font-size="12.6" font-weight="700">ai_analytics_chats / {authUid} / messages / {id}</text>
+<rect x="510" y="1361" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="528" y="1375" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D9</text>
+<rect x="54" y="1398" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="70" y="1409.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="92" y="1410" fill="#0f172a" font-size="11.0" font-weight="700">ownerUid (parent authUid)</text>
+<text x="546" y="1410" text-anchor="end" fill="#64748b" font-size="10.3">FK -&gt; admins</text>
+<line x1="54" y1="1421" x2="546" y2="1421" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1438" fill="#0f172a" font-size="11.0" font-weight="400">updatedAt (parent)</text>
+<text x="546" y="1438" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<line x1="54" y1="1449" x2="546" y2="1449" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="54" y="1454" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="70" y="1465.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="92" y="1466" fill="#0f172a" font-size="11.0" font-weight="700">messageId (messages subcollection)</text>
+<text x="546" y="1466" text-anchor="end" fill="#64748b" font-size="10.3">auto-ID</text>
+<line x1="54" y1="1477" x2="546" y2="1477" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1494" fill="#0f172a" font-size="11.0" font-weight="400">question / answer</text>
+<text x="546" y="1494" text-anchor="end" fill="#64748b" font-size="10.3">string (Q&amp;A pair)</text>
+<line x1="54" y1="1505" x2="546" y2="1505" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1522" fill="#0f172a" font-size="11.0" font-weight="400">tables</text>
+<text x="546" y="1522" text-anchor="end" fill="#64748b" font-size="10.3">array&lt;{title, columns, rows}&gt;</text>
+<line x1="54" y1="1533" x2="546" y2="1533" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1550" fill="#0f172a" font-size="11.0" font-weight="400">sources</text>
+<text x="546" y="1550" text-anchor="end" fill="#64748b" font-size="10.3">array&lt;string&gt; (students|events|att)</text>
+<line x1="54" y1="1561" x2="546" y2="1561" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1578" fill="#0f172a" font-size="11.0" font-weight="400">recordCount</text>
+<text x="546" y="1578" text-anchor="end" fill="#64748b" font-size="10.3">map&lt;string, integer&gt;</text>
+<line x1="54" y1="1589" x2="546" y2="1589" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1606" fill="#0f172a" font-size="11.0" font-weight="400">truncated / inScope / createdAt</text>
+<text x="546" y="1606" text-anchor="end" fill="#64748b" font-size="10.3">bool / bool / TS</text>
+<line x1="54" y1="1617" x2="546" y2="1617" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="54" y="1622" width="32" height="16" rx="4" fill="#e2e8f0"/>
+<text x="70" y="1633.5" text-anchor="middle" fill="#475569" font-size="9.2" font-weight="700">AUX</text>
+<text x="92" y="1634" fill="#0f172a" font-size="11.0" font-weight="400">ai_analytics_control/session</text>
+<text x="546" y="1634" text-anchor="end" fill="#64748b" font-size="10.3">90s/210s lease</text>
+<rect x="604" y="1354" width="512" height="344" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<path d="M 604 1364 A 10 10 0 0 1 614 1354 L 1106 1354 A 10 10 0 0 1 1116 1364 L 1116 1388 L 604 1388 Z" fill="#15803d"/>
+<text x="616" y="1376" fill="#ffffff" font-size="12.6" font-weight="700">audit_logs / {logId}</text>
+<rect x="1070" y="1361" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1088" y="1375" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D7</text>
+<rect x="614" y="1398" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="630" y="1409.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="652" y="1410" fill="#0f172a" font-size="11.0" font-weight="700">logId</text>
+<text x="1106" y="1410" text-anchor="end" fill="#64748b" font-size="10.3">auto-ID or deterministic op ID</text>
+<line x1="614" y1="1421" x2="1106" y2="1421" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1438" fill="#0f172a" font-size="11.0" font-weight="400">action / actionType</text>
+<text x="1106" y="1438" text-anchor="end" fill="#64748b" font-size="10.3">string (heterogeneous)</text>
+<line x1="614" y1="1449" x2="1106" y2="1449" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="1454" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="1465.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="1466" fill="#0f172a" font-size="11.0" font-weight="700">performedBy / performedByAdminId</text>
+<text x="1106" y="1466" text-anchor="end" fill="#64748b" font-size="10.3">admin actor</text>
+<line x1="614" y1="1477" x2="1106" y2="1477" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="1482" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="1493.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="1494" fill="#0f172a" font-size="11.0" font-weight="700">actorUid</text>
+<text x="1106" y="1494" text-anchor="end" fill="#64748b" font-size="10.3">AI log variant</text>
+<line x1="614" y1="1505" x2="1106" y2="1505" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1522" fill="#0f172a" font-size="11.0" font-weight="400">performedByName</text>
+<text x="1106" y="1522" text-anchor="end" fill="#64748b" font-size="10.3">string</text>
+<line x1="614" y1="1533" x2="1106" y2="1533" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="614" y="1538" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="630" y="1549.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="652" y="1550" fill="#0f172a" font-size="11.0" font-weight="700">eventId / studentId / studentRecordId</text>
+<text x="1106" y="1550" text-anchor="end" fill="#64748b" font-size="10.3">op targets</text>
+<line x1="614" y1="1561" x2="1106" y2="1561" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1578" fill="#0f172a" font-size="11.0" font-weight="400">oldStatus / newStatus / decision</text>
+<text x="1106" y="1578" text-anchor="end" fill="#64748b" font-size="10.3">state deltas</text>
+<line x1="614" y1="1589" x2="1106" y2="1589" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1606" fill="#0f172a" font-size="11.0" font-weight="400">before / after / changes / sources</text>
+<text x="1106" y="1606" text-anchor="end" fill="#64748b" font-size="10.3">map / array</text>
+<line x1="614" y1="1617" x2="1106" y2="1617" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="652" y="1634" fill="#0f172a" font-size="11.0" font-weight="400">createdAt / updatedAt / completedAt</text>
+<text x="1106" y="1634" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<rect x="1164" y="1354" width="512" height="344" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<path d="M 1164 1364 A 10 10 0 0 1 1174 1354 L 1666 1354 A 10 10 0 0 1 1676 1364 L 1676 1388 L 1164 1388 Z" fill="#15803d"/>
+<text x="1176" y="1376" fill="#ffffff" font-size="12.6" font-weight="700">trashed_{students|admins|events|attendance|docs}</text>
+<rect x="1630" y="1361" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1648" y="1375" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D10</text>
+<rect x="1174" y="1398" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1190" y="1409.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1212" y="1410" fill="#0f172a" font-size="11.0" font-weight="700">recordId | authUid | eventId | sha256</text>
+<text x="1666" y="1410" text-anchor="end" fill="#64748b" font-size="10.3">archive doc ID</text>
+<line x1="1174" y1="1421" x2="1666" y2="1421" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1438" fill="#0f172a" font-size="11.0" font-weight="400">uid (roster ID) / authUid (nullable)</text>
+<text x="1666" y="1438" text-anchor="end" fill="#64748b" font-size="10.3">identity links</text>
+<line x1="1174" y1="1449" x2="1666" y2="1449" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1466" fill="#0f172a" font-size="11.0" font-weight="400">studentId | adminId | eventId / name</text>
+<text x="1666" y="1466" text-anchor="end" fill="#64748b" font-size="10.3">identifiers</text>
+<line x1="1174" y1="1477" x2="1666" y2="1477" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1494" fill="#0f172a" font-size="11.0" font-weight="400">state / cycleId / deletedBy</text>
+<text x="1666" y="1494" text-anchor="end" fill="#64748b" font-size="10.3">trashing|trashed|restoring|purging</text>
+<line x1="1174" y1="1505" x2="1666" y2="1505" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1522" fill="#0f172a" font-size="11.0" font-weight="400">deletedAt / updatedAt / archivedAt</text>
+<text x="1666" y="1522" text-anchor="end" fill="#64748b" font-size="10.3">Timestamp</text>
+<line x1="1174" y1="1533" x2="1666" y2="1533" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1550" fill="#0f172a" font-size="11.0" font-weight="400">authOriginallyDisabled / dataRestored</text>
+<text x="1666" y="1550" text-anchor="end" fill="#64748b" font-size="10.3">boolean</text>
+<line x1="1174" y1="1561" x2="1666" y2="1561" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1578" fill="#0f172a" font-size="11.0" font-weight="400">originalProfile / originalUser / originalEvent</text>
+<text x="1666" y="1578" text-anchor="end" fill="#64748b" font-size="10.3">copied maps</text>
+<line x1="1174" y1="1589" x2="1666" y2="1589" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1212" y="1606" fill="#0f172a" font-size="11.0" font-weight="400">originalPath / data (att &amp; docs)</text>
+<text x="1666" y="1606" text-anchor="end" fill="#64748b" font-size="10.3">SHA-256 keyed</text>
+<line x1="1174" y1="1617" x2="1666" y2="1617" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1174" y="1622" width="32" height="16" rx="4" fill="#e2e8f0"/>
+<text x="1190" y="1633.5" text-anchor="middle" fill="#475569" font-size="9.2" font-weight="700">AUX</text>
+<text x="1212" y="1634" fill="#0f172a" font-size="11.0" font-weight="400">atlas_trash_control/operation</text>
+<text x="1666" y="1634" text-anchor="end" fill="#64748b" font-size="10.3">nonce/lease lock</text>
+<rect x="1724" y="1354" width="512" height="344" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+<path d="M 1724 1364 A 10 10 0 0 1 1734 1354 L 2226 1354 A 10 10 0 0 1 2236 1364 L 2236 1388 L 1724 1388 Z" fill="#15803d"/>
+<text x="1736" y="1376" fill="#ffffff" font-size="12.6" font-weight="700">Maintenance Control &amp; Roster Targets</text>
+<rect x="2190" y="1361" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="2208" y="1375" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D11</text>
+<rect x="1734" y="1398" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1750" y="1409.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1772" y="1410" fill="#0f172a" font-size="11.0" font-weight="700">atlas_maintenance_control/state</text>
+<text x="2226" y="1410" text-anchor="end" fill="#64748b" font-size="10.3">singleton lock</text>
+<line x1="1734" y1="1421" x2="2226" y2="1421" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1438" fill="#0f172a" font-size="11.0" font-weight="400">active / scope / jobPath / startedBy</text>
+<text x="2226" y="1438" text-anchor="end" fill="#64748b" font-size="10.3">bool / string</text>
+<line x1="1734" y1="1449" x2="2226" y2="1449" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1466" fill="#0f172a" font-size="11.0" font-weight="400">operation / mode / nonce / leaseUntil</text>
+<text x="2226" y="1466" text-anchor="end" fill="#64748b" font-size="10.3">direct roster</text>
+<line x1="1734" y1="1477" x2="2226" y2="1477" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="1482" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1750" y="1493.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1772" y="1494" fill="#0f172a" font-size="11.0" font-weight="700">atlas_maintenance_status/state</text>
+<text x="2226" y="1494" text-anchor="end" fill="#64748b" font-size="10.3">public status</text>
+<line x1="1734" y1="1505" x2="2226" y2="1505" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1522" fill="#0f172a" font-size="11.0" font-weight="400">active / scope / updatedAt</text>
+<text x="2226" y="1522" text-anchor="end" fill="#64748b" font-size="10.3">bool / string / TS</text>
+<line x1="1734" y1="1533" x2="2226" y2="1533" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="1538" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1750" y="1549.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1772" y="1550" fill="#0f172a" font-size="11.0" font-weight="700">atlas_roster_targets/{key}</text>
+<text x="2226" y="1550" text-anchor="end" fill="#64748b" font-size="10.3">recordId|sid|uid</text>
+<line x1="1734" y1="1561" x2="2226" y2="1561" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="1566" width="32" height="16" rx="4" fill="#ede9fe"/>
+<text x="1750" y="1577.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="1772" y="1578" fill="#0f172a" font-size="11.0" font-weight="700">recordId / studentId / uid / jobPath</text>
+<text x="2226" y="1578" text-anchor="end" fill="#64748b" font-size="10.3">target links</text>
+<line x1="1734" y1="1589" x2="2226" y2="1589" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1772" y="1606" fill="#0f172a" font-size="11.0" font-weight="400">dataDeleted</text>
+<text x="2226" y="1606" text-anchor="end" fill="#64748b" font-size="10.3">boolean</text>
+<line x1="1734" y1="1617" x2="2226" y2="1617" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<rect x="1734" y="1622" width="32" height="16" rx="4" fill="#e2e8f0"/>
+<text x="1750" y="1633.5" text-anchor="middle" fill="#475569" font-size="9.2" font-weight="700">AUX</text>
+<text x="1772" y="1634" fill="#0f172a" font-size="11.0" font-weight="400">admins/{uid}/{maintenance|roster}Jobs</text>
+<text x="2226" y="1634" text-anchor="end" fill="#64748b" font-size="10.3">job progress</text>
+<rect x="24" y="1730" width="2232" height="300" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="44" y="1748" fill="#475569" font-size="11.8" font-weight="700" letter-spacing="0.6">DATA OUTSIDE FIRESTORE (AUTHENTICATION, CLOUD STORAGE &amp; DEVICE-LOCAL SECURE STORAGE)</text>
+<rect x="44" y="1756" width="704" height="162" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<path d="M 44 1766 A 10 10 0 0 1 54 1756 L 738 1756 A 10 10 0 0 1 748 1766 L 748 1790 L 44 1790 Z" fill="#475569"/>
+<text x="56" y="1778" fill="#ffffff" font-size="12.6" font-weight="700">Firebase Authentication</text>
+<rect x="702" y="1763" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="720" y="1777" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D1</text>
+<rect x="54" y="1800" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="70" y="1811.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="92" y="1812" fill="#0f172a" font-size="11.0" font-weight="700">authUid</text>
+<text x="738" y="1812" text-anchor="end" fill="#64748b" font-size="10.3">Firebase Auth UID</text>
+<line x1="54" y1="1823" x2="738" y2="1823" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1840" fill="#0f172a" font-size="11.0" font-weight="400">email / passwordHash</text>
+<text x="738" y="1840" text-anchor="end" fill="#64748b" font-size="10.3">managed by Firebase Auth</text>
+<line x1="54" y1="1851" x2="738" y2="1851" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1868" fill="#0f172a" font-size="11.0" font-weight="400">emailVerified / disabled</text>
+<text x="738" y="1868" text-anchor="end" fill="#64748b" font-size="10.3">Auth account flags</text>
+<line x1="54" y1="1879" x2="738" y2="1879" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="92" y="1896" fill="#0f172a" font-size="11.0" font-weight="400">(Passwords never stored in Firestore)</text>
+<text x="738" y="1896" text-anchor="end" fill="#64748b" font-size="10.3">security boundary</text>
+<rect x="788" y="1756" width="704" height="162" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<path d="M 788 1766 A 10 10 0 0 1 798 1756 L 1482 1756 A 10 10 0 0 1 1492 1766 L 1492 1790 L 788 1790 Z" fill="#475569"/>
+<text x="800" y="1778" fill="#ffffff" font-size="12.6" font-weight="700">Cloud Storage — Excuse Letter PDFs</text>
+<rect x="1446" y="1763" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="1464" y="1777" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D6</text>
+<rect x="798" y="1800" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="814" y="1811.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="836" y="1812" fill="#0f172a" font-size="11.0" font-weight="700">excuse_letters/{eventId}/{authUid}/{id}.pdf</text>
+<text x="1482" y="1812" text-anchor="end" fill="#64748b" font-size="10.3">immutable path</text>
+<line x1="798" y1="1823" x2="1482" y2="1823" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="836" y="1840" fill="#0f172a" font-size="11.0" font-weight="400">contentType / maxSize</text>
+<text x="1482" y="1840" text-anchor="end" fill="#64748b" font-size="10.3">application/pdf | 5 MB</text>
+<line x1="798" y1="1851" x2="1482" y2="1851" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="836" y="1868" fill="#0f172a" font-size="11.0" font-weight="400">customMetadata</text>
+<text x="1482" y="1868" text-anchor="end" fill="#64748b" font-size="10.3">uid, eventId, excuseLetterId</text>
+<line x1="798" y1="1879" x2="1482" y2="1879" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="836" y="1896" fill="#0f172a" font-size="11.0" font-weight="400">(Linked via excuseLetters.storagePath/Url)</text>
+<text x="1482" y="1896" text-anchor="end" fill="#64748b" font-size="10.3">no PDF bytes in DB</text>
+<rect x="1532" y="1756" width="704" height="162" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<path d="M 1532 1766 A 10 10 0 0 1 1542 1756 L 2226 1756 A 10 10 0 0 1 2236 1766 L 2236 1790 L 1532 1790 Z" fill="#475569"/>
+<text x="1544" y="1778" fill="#ffffff" font-size="12.6" font-weight="700">FlutterSecureStorage (Device-Local)</text>
+<rect x="2190" y="1763" width="36" height="20" rx="5" fill="#ffffff" fill-opacity="0.22"/>
+<text x="2208" y="1777" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D8</text>
+<rect x="1542" y="1800" width="32" height="16" rx="4" fill="#dbeafe"/>
+<text x="1558" y="1811.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="1580" y="1812" fill="#0f172a" font-size="11.0" font-weight="700">Pending Offline Attendance Queue</text>
+<text x="2226" y="1812" text-anchor="end" fill="#64748b" font-size="10.3">encrypted local JSON</text>
+<line x1="1542" y1="1823" x2="2226" y2="1823" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1580" y="1840" fill="#0f172a" font-size="11.0" font-weight="400">Cached Face &amp; GPS Policies</text>
+<text x="2226" y="1840" text-anchor="end" fill="#64748b" font-size="10.3">local policy cache</text>
+<line x1="1542" y1="1851" x2="2226" y2="1851" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1580" y="1868" fill="#0f172a" font-size="11.0" font-weight="400">Session &amp; Reservation State</text>
+<text x="2226" y="1868" text-anchor="end" fill="#64748b" font-size="10.3">device-local only</text>
+<line x1="1542" y1="1879" x2="2226" y2="1879" stroke="#cbd5e1" stroke-width="0.7" stroke-opacity="0.7"/>
+<text x="1580" y="1896" fill="#0f172a" font-size="11.0" font-weight="400">(Not a Firestore collection)</text>
+<text x="2226" y="1896" text-anchor="end" fill="#64748b" font-size="10.3">syncs via P4.0</text>
+<rect x="44" y="1942" width="2192" height="52" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.2"/>
+<text x="1140" y="1972" text-anchor="middle" fill="#854d0e" font-size="11.5">Historical / rules-only paths omitted from active ERD (not exported in functions/src/index.ts): attendanceClosingJobs, attendanceCounterShards, events/{id}/excuses, registration_faces, registration_face_state, notifications, analytics, app_config, mail.</text>
+<polyline points="556,306 604,306" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-fk)"/>
+<rect x="562.0" y="279" width="36" height="18" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+<text x="580" y="292" text-anchor="middle" fill="#475569" font-size="10.0" font-weight="700">1:1</text>
+<polyline points="1676,306 1724,306" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-fk)"/>
+<rect x="1682.0" y="279" width="36" height="18" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+<text x="1700" y="292" text-anchor="middle" fill="#475569" font-size="10.0" font-weight="700">1:1</text>
+<polyline points="300,478 300,496 580,496 580,586 556,586" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<rect x="399.35" y="487" width="81.3" height="18" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+<text x="440" y="500" text-anchor="middle" fill="#0f766e" font-size="10.0" font-weight="700">1:1 authUid</text>
+<polyline points="1116,698 1164,698" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-teal)"/>
+<rect x="1122.0" y="671" width="36" height="18" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+<text x="1140" y="684" text-anchor="middle" fill="#0f766e" font-size="10.0" font-weight="700">1:N</text>
+<polyline points="1980,478 1980,500 1420,500 1420,540" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-teal)"/>
+<rect x="1646.75" y="491" width="106.5" height="18" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+<text x="1700" y="504" text-anchor="middle" fill="#0f766e" font-size="10.0" font-weight="700">parent recordId</text>
+<polyline points="556,1105 604,1105" fill="none" stroke="#4338ca" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-sub)"/>
+<rect x="562.0" y="1078" width="36" height="18" rx="5" fill="#ffffff" stroke="#4338ca" stroke-width="1"/>
+<text x="580" y="1091" text-anchor="middle" fill="#4338ca" font-size="10.0" font-weight="700">1:N</text>
+<polyline points="1164,1105 1116,1105" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-fk)"/>
+<rect x="1122.0" y="1078" width="36" height="18" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+<text x="1140" y="1091" text-anchor="middle" fill="#475569" font-size="10.0" font-weight="700">1:1</text>
+<polyline points="1724,1190 1700,1190 1700,1308 860,1308 860,1292" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-fk)"/>
+<rect x="1233.05" y="1299" width="93.89999999999999" height="18" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+<text x="1280" y="1312" text-anchor="middle" fill="#475569" font-size="10.0" font-weight="700">adjusts (1:1)</text>
+<polyline points="1980,856 1980,878 1420,878 1420,918" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<rect x="1675.1" y="869" width="49.8" height="18" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+<text x="1700" y="882" text-anchor="middle" fill="#0f766e" font-size="10.0" font-weight="700">policy</text>
+<rect x="460" y="2060" width="1360" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="484" y="2079" width="34" height="18" rx="4" fill="#dbeafe"/>
+<text x="501" y="2091.5" text-anchor="middle" fill="#1d4ed8" font-size="9.2" font-weight="700">PK</text>
+<text x="526" y="2093" fill="#334155" font-size="12.5" font-weight="500">Document ID / Key</text>
+<rect x="658" y="2079" width="34" height="18" rx="4" fill="#ede9fe"/>
+<text x="675" y="2091.5" text-anchor="middle" fill="#6d28d9" font-size="9.2" font-weight="700">FK</text>
+<text x="700" y="2093" fill="#334155" font-size="12.5" font-weight="500">Logical Reference</text>
+<rect x="836" y="2079" width="34" height="18" rx="4" fill="#ccfbf1"/>
+<text x="853" y="2091.5" text-anchor="middle" fill="#0f766e" font-size="9.2" font-weight="700">SUB</text>
+<text x="878" y="2093" fill="#334155" font-size="12.5" font-weight="500">Firestore Subcollection</text>
+<rect x="1034" y="2079" width="34" height="18" rx="4" fill="#fef3c7"/>
+<text x="1051" y="2091.5" text-anchor="middle" fill="#b45309" font-size="9.2" font-weight="700">MAP</text>
+<text x="1076" y="2093" fill="#334155" font-size="12.5" font-weight="500">ID Lookup Mapping</text>
+<rect x="1224" y="2079" width="34" height="18" rx="4" fill="#e2e8f0"/>
+<text x="1241" y="2091.5" text-anchor="middle" fill="#475569" font-size="9.2" font-weight="700">AUX</text>
+<text x="1266" y="2093" fill="#334155" font-size="12.5" font-weight="500">Lease / Lock / Seq Doc</text>
+<rect x="1432" y="2078" width="36" height="20" rx="5" fill="#3b6db3"/>
+<text x="1450" y="2092" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">D1</text>
+<text x="1476" y="2093" fill="#334155" font-size="12.5" font-weight="500">Maps to Level 1 DFD Store (D1–D11)</text>
+</svg>

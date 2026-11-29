@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2240 2660" width="2240" height="2660" font-family="'Segoe UI', Inter, Arial, sans-serif">
+<defs>
+  <marker id="open-inc" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#1d4ed8" stroke-width="1.8"/></marker>
+  <marker id="open-ext" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#7c3aed" stroke-width="1.8"/></marker>
+  <marker id="gen-tri" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1 1 L 12 7 L 1 13 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/></marker>
+</defs>
+<rect width="2240" height="2660" fill="#ffffff"/>
+<rect x="780" y="22" width="680" height="48" rx="10" fill="#1b2a4a"/>
+<text x="1120" y="53" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="700">ATLAS Use-Case Diagram</text>
+<text x="1120" y="94" text-anchor="middle" fill="#64748b" font-size="16" font-style="italic">Attendance Logging, Tracking, &amp; Analytics System</text>
+<rect x="270" y="118" width="1620" height="2410" rx="16" fill="#f8fafc" stroke="#3b6db3" stroke-width="2.2"/>
+<path d="M 270 134 A 16 16 0 0 1 286 118 L 1874 118 A 16 16 0 0 1 1890 134 L 1890 160 L 270 160 Z" fill="#3b6db3"/>
+<text x="1080" y="145" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="700">ATLAS Integrated Attendance Monitoring Platform</text>
+<text x="302" y="182" fill="#64748b" font-size="11.5" font-weight="700" letter-spacing="0.8">SHARED ACCOUNT &amp; ACCESS (STUDENT &amp; ADMINISTRATOR; INHERITED BY SUPER-ADMINISTRATOR)</text>
+<ellipse cx="445" cy="226" rx="118" ry="28" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="445" y="230.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Sign In</text>
+<ellipse cx="760" cy="226" rx="118" ry="28" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="760" y="230.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Sign Out</text>
+<ellipse cx="1080" cy="226" rx="118" ry="28" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1080" y="230.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Recover Password</text>
+<ellipse cx="1400" cy="226" rx="118" ry="28" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1400" y="230.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Change Password</text>
+<ellipse cx="1715" cy="226" rx="118" ry="28" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1715" y="222.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Change Verified</text>
+<text x="1715" y="237.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Email</text>
+<polyline points="180,190 1715,190" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="445,264 1960,264" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="445,190 445,198" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="445,254 445,264" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="760,190 760,198" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="760,254 760,264" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1080,190 1080,198" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1080,254 1080,264" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1400,190 1400,198" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1400,254 1400,264" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1715,190 1715,198" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1715,254 1715,264" fill="none" stroke="#334155" stroke-width="1.3"/>
+<line x1="294" y1="290" x2="1866" y2="290" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="302" y="309" fill="#64748b" font-size="11.5" font-weight="700" letter-spacing="0.8">STUDENT USE CASES &amp; REQUIRED VERIFICATION BEHAVIORS</text>
+<ellipse cx="530" cy="348" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="352.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Register an Eligible Account</text>
+<ellipse cx="530" cy="406" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="410.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Verify Email</text>
+<ellipse cx="530" cy="464" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="468.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Enroll a Face</text>
+<ellipse cx="530" cy="522" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="526.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Browse Events &amp; View Details</text>
+<ellipse cx="530" cy="590" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="594.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Record Attendance Sign-In</text>
+<ellipse cx="530" cy="664" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="668.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Record Attendance Sign-Out</text>
+<ellipse cx="530" cy="744" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="748.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Capture Attendance Offline</text>
+<ellipse cx="530" cy="826" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="822.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Submit Queued Attendance</text>
+<text x="530" y="837.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">After Reconnection</text>
+<ellipse cx="530" cy="890" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="886.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Personal Attendance</text>
+<text x="530" y="901.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Records</text>
+<ellipse cx="530" cy="950" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="946.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Servicing Points &amp;</text>
+<text x="530" y="961.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Clearance Status</text>
+<ellipse cx="530" cy="1010" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="1006.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Submit &amp; Manage Own</text>
+<text x="530" y="1021.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Excuse Letters</text>
+<ellipse cx="530" cy="1070" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="1074.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Request Decisions</text>
+<ellipse cx="530" cy="1130" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="1126.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Request Facial-Data</text>
+<text x="530" y="1141.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Replacement</text>
+<ellipse cx="530" cy="1190" rx="180" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="530" y="1186.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Complete Approved Facial-</text>
+<text x="530" y="1201.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Data Replacement</text>
+<ellipse cx="1320" cy="348" rx="165" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1320" y="344.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Validate Eligible</text>
+<text x="1320" y="359.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Student Identity</text>
+<ellipse cx="1320" cy="556" rx="165" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1320" y="552.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Validate Event</text>
+<text x="1320" y="567.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">and Time</text>
+<ellipse cx="1320" cy="630" rx="165" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1320" y="634.0" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Verify Geofence</text>
+<ellipse cx="1320" cy="704" rx="165" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1320" y="708.0" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Verify Facial Match</text>
+<ellipse cx="1320" cy="774" rx="165" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1320" y="770.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Validate Cached Event</text>
+<text x="1320" y="785.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">&amp; Capture Time</text>
+<ellipse cx="1320" cy="838" rx="165" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1320" y="834.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Save Pending Attendance</text>
+<text x="1320" y="849.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Locally</text>
+<ellipse cx="1320" cy="904" rx="165" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1320" y="900.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Validate Queued</text>
+<text x="1320" y="915.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Submission</text>
+<line x1="710" y1="348" x2="1155" y2="348" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="905.5" y="331.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="932.5" y="341.5" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="590" x2="1155" y2="556" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="816.5" y="562.8" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="843.5" y="573.3" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="590" x2="1155" y2="630" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="1003.4000000000001" y="601.8" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1030.4" y="612.3" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="590" x2="1155" y2="704" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="1047.9" y="667.48" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1074.9" y="677.98" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="664" x2="1155" y2="556" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="1003.4000000000001" y="570.24" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1030.4" y="580.74" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="664" x2="1155" y2="630" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="798.7" y="638.16" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="825.7" y="648.66" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="664" x2="1155" y2="704" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="780.9" y="675.8" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="807.9" y="686.3" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="744" x2="1155" y2="630" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="896.6" y="672.28" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="923.6" y="682.78" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="744" x2="1155" y2="704" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="985.6" y="719.8" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1012.6" y="730.3" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="744" x2="1155" y2="774" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="883.25" y="740.5" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="910.25" y="751.0" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="744" x2="1155" y2="838" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="927.75" y="799.7" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="954.75" y="810.2" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="710" y1="826" x2="1155" y2="904" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="905.5" y="869.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="932.5" y="879.5" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<polyline points="180,190 180,1190" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="135,720 180,720" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="180,348 350,348" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,406 350,406" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,464 350,464" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,522 350,522" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,590 350,590" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,664 350,664" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,744 350,744" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,826 350,826" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,890 350,890" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,950 350,950" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,1010 350,1010" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,1070 350,1070" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,1130 350,1130" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="180,1190 350,1190" fill="none" stroke="#334155" stroke-width="1.3"/>
+<line x1="294" y1="1236" x2="1866" y2="1236" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="302" y="1255" fill="#64748b" font-size="11.5" font-weight="700" letter-spacing="0.8">ADMINISTRATOR USE CASES, REVIEW EXTENSIONS &amp; AI ANALYTICS</text>
+<ellipse cx="1650" cy="1292" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1296.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Create and Edit Events</text>
+<ellipse cx="1650" cy="1348" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1344.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Manage Attendance Phases</text>
+<text x="1650" y="1359.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">&amp; Close Events</text>
+<ellipse cx="1650" cy="1404" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1400.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Attendance Records</text>
+<text x="1650" y="1415.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">&amp; Summaries</text>
+<ellipse cx="1650" cy="1460" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1456.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Correct Student</text>
+<text x="1650" y="1471.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Attendance Status</text>
+<ellipse cx="1650" cy="1516" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1512.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Add &amp; Edit Eligible</text>
+<text x="1650" y="1527.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Student Details</text>
+<ellipse cx="1650" cy="1572" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1576.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Student Records</text>
+<ellipse cx="1650" cy="1628" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1624.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Mark Student Cleared</text>
+<text x="1650" y="1639.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">or Uncleared</text>
+<ellipse cx="1650" cy="1684" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1688.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Audit Logs</text>
+<ellipse cx="1650" cy="1754" rx="185" ry="34" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1748" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Review Excuse Letters</text>
+<line x1="1489" y1="1760" x2="1811" y2="1760" stroke="#3b6db3" stroke-width="1.0" stroke-opacity="0.6"/>
+<text x="1650" y="1774" text-anchor="middle" fill="#475569" font-size="10.2" font-style="italic">EP: Record review decision</text>
+<ellipse cx="1650" cy="1854" rx="185" ry="34" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1843" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Review Facial-Data-</text>
+<text x="1650" y="1857" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Change Requests</text>
+<line x1="1489" y1="1860" x2="1811" y2="1860" stroke="#3b6db3" stroke-width="1.0" stroke-opacity="0.6"/>
+<text x="1650" y="1874" text-anchor="middle" fill="#475569" font-size="10.2" font-style="italic">EP: Record review decision</text>
+<ellipse cx="1650" cy="1944" rx="185" ry="34" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="1933" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Generate Attendance</text>
+<text x="1650" y="1947" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Reports</text>
+<line x1="1489" y1="1950" x2="1811" y2="1950" stroke="#3b6db3" stroke-width="1.0" stroke-opacity="0.6"/>
+<text x="1650" y="1964" text-anchor="middle" fill="#475569" font-size="10.2" font-style="italic">EP: Download displayed report</text>
+<ellipse cx="1650" cy="2038" rx="185" ry="24" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1650" y="2034.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Ask AI-Assisted</text>
+<text x="1650" y="2049.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Analytics Questions</text>
+<ellipse cx="1130" cy="1724" rx="165" ry="22" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1130" y="1728.0" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Approve Excuse Letter</text>
+<ellipse cx="1130" cy="1780" rx="165" ry="22" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1130" y="1784.0" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Reject Excuse Letter</text>
+<ellipse cx="580" cy="1724" rx="195" ry="26" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="580" y="1720.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Apply Attendance &amp;</text>
+<text x="580" y="1735.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Servicing-Point Adjustments</text>
+<ellipse cx="1130" cy="1830" rx="165" ry="22" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1130" y="1826.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Approve Facial-Data-</text>
+<text x="1130" y="1841.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Change Request</text>
+<ellipse cx="1130" cy="1882" rx="165" ry="22" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1130" y="1878.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Reject Facial-Data-</text>
+<text x="1130" y="1893.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Change Request</text>
+<ellipse cx="1130" cy="1944" rx="165" ry="22" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1130" y="1948.0" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Export Report</text>
+<ellipse cx="1130" cy="2006" rx="175" ry="23" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="1130" y="2002.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Retrieve Authorized</text>
+<text x="1130" y="2017.5" text-anchor="middle" fill="#0f172a" font-size="11.4" font-weight="500">Attendance Context</text>
+<ellipse cx="1130" cy="2070" rx="175" ry="23" fill="#dcfce7" stroke="#4ade80" stroke-width="1.6"/>
+<text x="1130" y="2066.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Obtain Gemini</text>
+<text x="1130" y="2081.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Analytical Response</text>
+<line x1="1295" y1="1724" x2="1465" y2="1754" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-ext)"/>
+<rect x="1353.0" y="1722.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1380.0" y="1732.5" text-anchor="middle" fill="#7c3aed" font-size="10.4" font-style="italic">«extend»</text>
+<line x1="1295" y1="1780" x2="1465" y2="1754" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-ext)"/>
+<rect x="1353.0" y="1770.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1380.0" y="1780.5" text-anchor="middle" fill="#7c3aed" font-size="10.4" font-style="italic">«extend»</text>
+<line x1="965" y1="1724" x2="775" y2="1724" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="843.0" y="1707.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="870.0" y="1717.5" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="1295" y1="1830" x2="1465" y2="1854" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-ext)"/>
+<rect x="1353.0" y="1825.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1380.0" y="1835.5" text-anchor="middle" fill="#7c3aed" font-size="10.4" font-style="italic">«extend»</text>
+<line x1="1295" y1="1882" x2="1465" y2="1854" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-ext)"/>
+<rect x="1353.0" y="1871.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1380.0" y="1881.5" text-anchor="middle" fill="#7c3aed" font-size="10.4" font-style="italic">«extend»</text>
+<line x1="1295" y1="1944" x2="1465" y2="1944" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-ext)"/>
+<rect x="1353.0" y="1927.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1380.0" y="1937.5" text-anchor="middle" fill="#7c3aed" font-size="10.4" font-style="italic">«extend»</text>
+<line x1="1465" y1="2038" x2="1305" y2="2006" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="1358.0" y="2005.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1385.0" y="2015.5" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<line x1="1465" y1="2038" x2="1305" y2="2070" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open-inc)"/>
+<rect x="1358.0" y="2058.0" width="54" height="14" rx="3" fill="#f8fafc"/>
+<text x="1385.0" y="2068.5" text-anchor="middle" fill="#1d4ed8" font-size="10.4" font-style="italic">«include»</text>
+<polyline points="1960,264 1960,2038" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="1960,1520 2045,1520" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="1835,1292 1960,1292" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1348 1960,1348" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1404 1960,1404" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1460 1960,1460" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1516 1960,1516" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1572 1960,1572" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1628 1960,1628" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1684 1960,1684" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1754 1960,1754" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1854 1960,1854" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,1944 1960,1944" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1835,2038 1960,2038" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1130,2093 1130,2110 1972,2110" fill="none" stroke="#15803d" stroke-width="1.8"/>
+<line x1="294" y1="2140" x2="1866" y2="2140" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="302" y="2159" fill="#64748b" font-size="11.5" font-weight="700" letter-spacing="0.8">SUPER-ADMINISTRATOR RESTRICTED USE CASES (INHERITS ALL ADMINISTRATOR USE CASES)</text>
+<ellipse cx="1040" cy="2204" rx="185" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1040" y="2200.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Create Ordinary</text>
+<text x="1040" y="2215.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Administrator Accounts</text>
+<ellipse cx="1040" cy="2268" rx="185" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1040" y="2264.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Edit Ordinary</text>
+<text x="1040" y="2279.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Administrator Accounts</text>
+<ellipse cx="1040" cy="2332" rx="185" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1040" y="2328.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Delete Ordinary</text>
+<text x="1040" y="2343.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Administrator Accounts</text>
+<ellipse cx="1040" cy="2396" rx="185" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1040" y="2392.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Administrator</text>
+<text x="1040" y="2407.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Directory</text>
+<ellipse cx="1040" cy="2460" rx="185" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1040" y="2456.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Perform Bulk Student-</text>
+<text x="1040" y="2471.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Roster Updates</text>
+<ellipse cx="1620" cy="2204" rx="195" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1620" y="2208.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">View Archived Records</text>
+<ellipse cx="1620" cy="2268" rx="195" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1620" y="2272.0" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Restore Archived Records</text>
+<ellipse cx="1620" cy="2332" rx="195" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1620" y="2328.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Permanently Delete</text>
+<text x="1620" y="2343.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Archived Records</text>
+<ellipse cx="1620" cy="2396" rx="195" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1620" y="2392.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Perform Restricted</text>
+<text x="1620" y="2407.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">System Maintenance</text>
+<ellipse cx="1620" cy="2460" rx="195" ry="25" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.6"/>
+<text x="1620" y="2456.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">Configure Facial-Verification</text>
+<text x="1620" y="2471.5" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="600">&amp; Location Policies</text>
+<polyline points="1960,2204 1960,2460" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="1960,2332 2045,2332" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="1815,2204 1960,2204" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1815,2268 1960,2268" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1815,2332 1960,2332" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1815,2396 1960,2396" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1815,2460 1960,2460" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1315,2204 1315,2504 1960,2504 1960,2460" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1225,2204 1315,2204" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1225,2268 1315,2268" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1225,2332 1315,2332" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1225,2396 1315,2396" fill="none" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1225,2460 1315,2460" fill="none" stroke="#334155" stroke-width="1.3"/>
+<circle cx="105" cy="682" r="16" fill="#e6effa" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="105" y1="698" x2="105" y2="736" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="81" y1="712" x2="129" y2="712" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="105" y1="736" x2="85" y2="764" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="105" y1="736" x2="125" y2="764" stroke="#1e293b" stroke-width="2.2"/>
+<text x="105" y="788" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">Student</text>
+<circle cx="2075" cy="1482" r="16" fill="#e6effa" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2075" y1="1498" x2="2075" y2="1536" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2051" y1="1512" x2="2099" y2="1512" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2075" y1="1536" x2="2055" y2="1564" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2075" y1="1536" x2="2095" y2="1564" stroke="#1e293b" stroke-width="2.2"/>
+<text x="2075" y="1588" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">Administrator</text>
+<circle cx="2075" cy="2294" r="16" fill="#e6effa" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2075" y1="2310" x2="2075" y2="2348" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2051" y1="2324" x2="2099" y2="2324" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2075" y1="2348" x2="2055" y2="2376" stroke="#1e293b" stroke-width="2.2"/>
+<line x1="2075" y1="2348" x2="2095" y2="2376" stroke="#1e293b" stroke-width="2.2"/>
+<text x="2075" y="2400" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">Super-</text>
+<text x="2075" y="2419" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="700">administrator</text>
+<rect x="1972" y="2072" width="196" height="76" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
+<text x="2070" y="2094" text-anchor="middle" fill="#166534" font-size="11.5" font-style="italic">«system»</text>
+<text x="2070" y="2119" text-anchor="middle" fill="#14532d" font-size="14" font-weight="700">Gemini AI Service</text>
+<polyline points="2075,2274 2075,2236 2196,2236 2196,1520 2126,1520" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#gen-tri)"/>
+<rect x="430" y="2566" width="1380" height="58" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="454" y="2583" width="32" height="24" rx="4" fill="#f8fafc" stroke="#3b6db3" stroke-width="1.5"/>
+<rect x="454" y="2583" width="32" height="7" rx="2" fill="#3b6db3"/>
+<text x="494" y="2600" fill="#334155" font-size="13" font-weight="500">System Boundary</text>
+<ellipse cx="652" cy="2595" rx="20" ry="12" fill="#e6f0fb" stroke="#3b6db3" stroke-width="1.5"/>
+<text x="680" y="2600" fill="#334155" font-size="13" font-weight="500">Use Case</text>
+<ellipse cx="792" cy="2595" rx="20" ry="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="820" y="2600" fill="#334155" font-size="13" font-weight="500">Included / Extending</text>
+<rect x="984" y="2583" width="32" height="24" rx="5" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+<text x="1024" y="2600" fill="#334155" font-size="13" font-weight="500">External Service</text>
+<polyline points="1156,2595 1196,2595" fill="none" stroke="#334155" stroke-width="1.6"/>
+<text x="1204" y="2600" fill="#334155" font-size="13" font-weight="500">Association</text>
+<line x1="1314" y1="2595" x2="1358" y2="2595" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#open-inc)"/>
+<text x="1366" y="2600" fill="#334155" font-size="13" font-weight="500">«include»</text>
+<line x1="1462" y1="2595" x2="1506" y2="2595" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#open-ext)"/>
+<text x="1514" y="2600" fill="#334155" font-size="13" font-weight="500">«extend»</text>
+<line x1="1608" y1="2595" x2="1654" y2="2595" stroke="#1e293b" stroke-width="1.6" marker-end="url(#gen-tri)"/>
+<text x="1664" y="2600" fill="#334155" font-size="13" font-weight="500">Generalization</text>
+</svg>
